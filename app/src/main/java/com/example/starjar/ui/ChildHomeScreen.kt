@@ -38,6 +38,7 @@ fun ChildHomeScreen(
     vm: AppViewModel,
     onShop: () -> Unit,
     onWishes: () -> Unit,
+    onDay: () -> Unit,
     onParent: () -> Unit
 ) {
     val balance by vm.balance.collectAsStateWithLifecycle()
@@ -94,6 +95,13 @@ fun ChildHomeScreen(
             }
         }
 
+        BigWideButton(
+            stringResource(R.string.my_day),
+            Palette.Gold, Palette.Ink,
+            Modifier.padding(bottom = 14.dp),
+            height = 80.dp,
+            onClick = onDay
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             BigIconButton(
                 stringResource(R.string.shop), Icons.Filled.ShoppingCart,

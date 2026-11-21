@@ -3,15 +3,22 @@ package com.example.starjar.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.starjar.data.Child
+import com.example.starjar.data.CompletionWithAction
+import com.example.starjar.data.DailyAction
 import com.example.starjar.data.OrderWithItem
 import com.example.starjar.data.ShopItem
 import com.example.starjar.data.StarRepository
 import com.example.starjar.data.WishResult
+import com.example.starjar.data.todayNumber
 import com.example.starjar.security.PinStore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -30,6 +37,21 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
     val history = repo.history.hot(emptyList())
     val requestedCount = repo.requestedCount.hot(0)
     val activeItemIds = repo.activeItemIds.hot(emptyList())
+
+    val actions = repo.actions.hot(emptyList())
+    val pendingActions = repo.pendingActions.hot(emptyList())
+    val pendingActionCount = repo.pendingActionCount.hot(0)
+
+    /** Today's day number; re-checked every minute so the checklist resets at midnight. */
+    private val today: StateFlow<Long> = flow {
+        while (true) {
+            emit(todayNumber())
+            delay(60_000)
+        }
+    }.hot(todayNumber())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val todayCompletions = today.flatMapLatest { repo.completionsFor(it) }.hot(emptyList())
 
     /** Last star count the child saw, so returning to child mode plays the "new star" drop. */
     var lastSeenStars: Int? = null
@@ -64,4 +86,11 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
     fun saveItem(item: ShopItem) { viewModelScope.launch { repo.saveItem(item) } }
     fun archiveItem(id: Long) { viewModelScope.launch { repo.archiveItem(id) } }
     fun renameChild(name: String) { viewModelScope.launch { repo.renameChild(name) } }
+
+    fun childMarkDone(action: DailyAction) { viewModelScope.launch { repo.childMarkDone(action, todayNumber()) } }
+    fun parentTick(action: DailyAction) { viewModelScope.launch { repo.parentTick(action, todayNumber()) } }
+    fun approveCompletion(c: CompletionWithAction) { viewModelScope.launch { repo.approveCompletion(c) } }
+    fun rejectCompletion(id: Long) { viewModelScope.launch { repo.rejectCompletion(id) } }
+    fun saveAction(action: DailyAction) { viewModelScope.launch { repo.saveAction(action) } }
+    fun archiveAction(id: Long) { viewModelScope.launch { repo.archiveAction(id) } }
 }

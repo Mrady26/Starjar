@@ -3,6 +3,7 @@ package com.example.starjar.data
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
@@ -86,4 +87,50 @@ interface OrderDao {
 
     @Query("SELECT itemId FROM orders WHERE status IN ('WISH','REQUESTED','APPROVED')")
     fun activeItemIds(): Flow<List<Long>>
+}
+
+data class CompletionWithAction(
+    @Embedded val completion: ActionCompletion,
+    @Relation(parentColumn = "actionId", entityColumn = "id") val action: DailyAction
+)
+
+@Dao
+interface ActionDao {
+    @Insert
+    suspend fun insert(action: DailyAction): Long
+
+    @Update
+    suspend fun update(action: DailyAction)
+
+    @Query("SELECT * FROM daily_actions WHERE isActive = 1 ORDER BY id")
+    fun actions(): Flow<List<DailyAction>>
+
+    @Query("UPDATE daily_actions SET isActive = 0 WHERE id = :id")
+    suspend fun archive(id: Long)
+
+    /** Returns -1 when this action already has a row for that day. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCompletion(completion: ActionCompletion): Long
+
+    @Query("SELECT * FROM action_completions WHERE day = :day")
+    fun completionsForDay(day: Long): Flow<List<ActionCompletion>>
+
+    @Query("SELECT * FROM action_completions WHERE actionId = :actionId AND day = :day LIMIT 1")
+    suspend fun completion(actionId: Long, day: Long): ActionCompletion?
+
+    @Query("SELECT * FROM action_completions WHERE id = :id")
+    suspend fun completionById(id: Long): ActionCompletion?
+
+    @Query("UPDATE action_completions SET status = :status WHERE id = :id")
+    suspend fun setCompletionStatus(id: Long, status: CompletionStatus)
+
+    @Query("DELETE FROM action_completions WHERE id = :id AND status = 'PENDING'")
+    suspend fun deleteIfPending(id: Long)
+
+    @Transaction
+    @Query("SELECT * FROM action_completions WHERE status = 'PENDING' ORDER BY createdAt")
+    fun pending(): Flow<List<CompletionWithAction>>
+
+    @Query("SELECT COUNT(*) FROM action_completions WHERE status = 'PENDING'")
+    fun pendingCount(): Flow<Int>
 }

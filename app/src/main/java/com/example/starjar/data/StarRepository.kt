@@ -9,6 +9,7 @@ class StarRepository(private val db: StarJarDatabase) {
     private val stars = db.starDao()
     private val shop = db.shopDao()
     private val orders = db.orderDao()
+    private val actionDao = db.actionDao()
 
     val child = children.child()
     val balance = stars.balance()
@@ -18,6 +19,9 @@ class StarRepository(private val db: StarJarDatabase) {
     val wishes = orders.wishes()
     val requestedCount = orders.requestedCount()
     val activeItemIds = orders.activeItemIds()
+    val actions = actionDao.actions()
+    val pendingActions = actionDao.pending()
+    val pendingActionCount = actionDao.pendingCount()
 
     /** First run: one child profile and a few sample items the parent can edit or delete. */
     suspend fun ensureSeed() {
@@ -73,6 +77,59 @@ class StarRepository(private val db: StarJarDatabase) {
 
     suspend fun archiveItem(id: Long) = shop.archive(id)
     suspend fun renameChild(name: String) = children.rename(name)
+
+    fun completionsFor(day: Long) = actionDao.completionsForDay(day)
+
+    /** Child taps "Done!": it waits for the parent. False if already done or waiting that day. */
+    suspend fun childMarkDone(action: DailyAction, day: Long): Boolean =
+        actionDao.insertCompletion(
+            ActionCompletion(actionId = action.id, day = day, status = CompletionStatus.PENDING)
+        ) != -1L
+
+    /** Parent ticks an action: stars right away (or approves it if the child already tapped). */
+    suspend fun parentTick(action: DailyAction, day: Long): Boolean = db.withTransaction {
+        val existing = actionDao.completion(action.id, day)
+        if (existing == null) {
+            actionDao.insertCompletion(
+                ActionCompletion(actionId = action.id, day = day, status = CompletionStatus.APPROVED)
+            )
+            awardFor(action)
+            true
+        } else if (existing.status == CompletionStatus.PENDING) {
+            actionDao.setCompletionStatus(existing.id, CompletionStatus.APPROVED)
+            awardFor(action)
+            true
+        } else {
+            false
+        }
+    }
+
+    suspend fun approveCompletion(c: CompletionWithAction): Boolean = db.withTransaction {
+        val current = actionDao.completionById(c.completion.id)
+        if (current == null || current.status != CompletionStatus.PENDING) return@withTransaction false
+        actionDao.setCompletionStatus(current.id, CompletionStatus.APPROVED)
+        awardFor(c.action)
+        true
+    }
+
+    /** "Not yet": removes the child's tap so they can try again. */
+    suspend fun rejectCompletion(id: Long) = actionDao.deleteIfPending(id)
+
+    suspend fun saveAction(action: DailyAction) {
+        if (action.id == 0L) actionDao.insert(action) else actionDao.update(action)
+    }
+
+    suspend fun archiveAction(id: Long) = actionDao.archive(id)
+
+    private suspend fun awardFor(action: DailyAction) {
+        stars.insert(
+            StarTransaction(
+                amount = action.stars,
+                reason = action.nameEn.ifBlank { action.nameAr },
+                type = TransactionType.AWARD
+            )
+        )
+    }
 
     private val sampleItems = listOf(
         ShopItem(nameEn = "Ice cream", nameAr = "آيس كريم", starPrice = 3, imageType = ImageType.ICON, imageRef = "icecream"),

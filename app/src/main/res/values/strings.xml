@@ -73,4 +73,19 @@
     <string name="child_name">Child\'s name</string>
     <string name="change_pin">Change PIN</string>
     <string name="new_pin">New 4-digit PIN</string>
+
+    <string name="my_day">My Day</string>
+    <string name="daily_actions">Daily actions</string>
+    <string name="done_button">Done!</string>
+    <string name="waiting_parent">Waiting for Mum or Dad</string>
+    <string name="done_today">Done today</string>
+    <string name="to_approve">To approve</string>
+    <string name="today">Today</string>
+    <string name="not_yet">Not yet</string>
+    <string name="mark_done">Mark done</string>
+    <string name="add_action">Add action</string>
+    <string name="edit_action">Edit action</string>
+    <string name="action_stars">Stars for this action</string>
+    <string name="no_actions">No actions yet</string>
+    <string name="delete_action_question">Delete this action?</string>
 </resources>
