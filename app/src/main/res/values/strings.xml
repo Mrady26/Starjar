@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Star Jar</string>
+    <string name="my_stars">My Stars</string>
+    <string name="shop">Shop</string>
+    <string name="my_wishes">My Wishes</string>
+    <string name="i_want_this">I want this!</string>
+    <string name="wish_sent">Waiting for Mum or Dad!</string>
+    <string name="wish_saved">Saved to My Wishes</string>
+    <string name="need_more">%1$d more stars</string>
+    <string name="already_asked">Already asked</string>
+    <string name="ask_now">Ask now!</string>
+    <string name="ok">OK</string>
+    <string name="back">Back</string>
+    <string name="no_wishes">No wishes yet</string>
+
+    <string name="parent_only">Parents only</string>
+    <string name="enter_pin">Enter your PIN</string>
+    <string name="set_pin">Choose a 4-digit PIN</string>
+    <string name="confirm_pin">Enter it again</string>
+    <string name="pin_mismatch">The PINs did not match. Try again.</string>
+    <string name="wrong_pin">Wrong PIN</string>
+    <string name="locked_try_later">Too many tries. Wait %1$d seconds.</string>
+    <string name="delete_digit">Delete</string>
+
+    <string name="parent_area">Parent area</string>
+    <string name="child_mode">Child mode</string>
+    <string name="star_balance">Star balance</string>
+    <string name="give_a_star">Give a star</string>
+    <string name="star_given">Star given!</string>
+    <string name="quick_reasons">Quick reasons</string>
+    <string name="reason_shared">Shared toys</string>
+    <string name="reason_ate">Ate well</string>
+    <string name="reason_tidy">Tidied up</string>
+    <string name="reason_please">Said please</string>
+    <string name="orders">Orders</string>
+    <string name="shop_items">Shop items</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+
+    <string name="new_wish">New wish</string>
+    <string name="approved">Approved</string>
+    <string name="approve">Approve</string>
+    <string name="decline">Decline</string>
+    <string name="mark_bought">Mark as bought</string>
+    <string name="buy_offline">Buy it offline, then tap below.</string>
+    <string name="deduct_note">Stars are taken from the jar only when you mark an order as bought.</string>
+    <string name="not_enough">Not enough stars in the jar yet.</string>
+    <string name="no_orders">No orders right now</string>
+    <string name="saved_wishes">Saved wishes</string>
+    <string name="remove">Remove</string>
+
+    <string name="add_item">Add item</string>
+    <string name="edit_item">Edit item</string>
+    <string name="edit">Edit</string>
+    <string name="name_en">Name (English)</string>
+    <string name="name_ar">Name (Arabic)</string>
+    <string name="price_stars">Price in stars</string>
+    <string name="choose_picture">Choose a picture</string>
+    <string name="pick_photo">Pick a photo</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="delete_item_question">Delete this item from the shop?</string>
+    <string name="plus">More</string>
+    <string name="minus">Less</string>
+
+    <string name="awarded">Star given</string>
+    <string name="purchased">Bought</string>
+    <string name="no_history">Nothing here yet</string>
+
+    <string name="language">Language</string>
+    <string name="child_name">Child\'s name</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="new_pin">New 4-digit PIN</string>
+</resources>

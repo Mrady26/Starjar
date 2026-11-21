@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">جرّة النجوم</string>
+    <string name="my_stars">نجومي</string>
+    <string name="shop">المتجر</string>
+    <string name="my_wishes">أمنياتي</string>
+    <string name="i_want_this">أريد هذا!</string>
+    <string name="wish_sent">بانتظار ماما أو بابا!</string>
+    <string name="wish_saved">تم الحفظ في أمنياتي</string>
+    <string name="need_more">%1$d نجوم أخرى</string>
+    <string name="already_asked">تم الطلب</string>
+    <string name="ask_now">اطلب الآن!</string>
+    <string name="ok">حسناً</string>
+    <string name="back">رجوع</string>
+    <string name="no_wishes">لا توجد أمنيات بعد</string>
+
+    <string name="parent_only">للأهل فقط</string>
+    <string name="enter_pin">أدخل الرمز</string>
+    <string name="set_pin">اختر رمزاً من 4 أرقام</string>
+    <string name="confirm_pin">أدخله مرة أخرى</string>
+    <string name="pin_mismatch">الرمزان غير متطابقين. حاول مرة أخرى.</string>
+    <string name="wrong_pin">رمز خاطئ</string>
+    <string name="locked_try_later">محاولات كثيرة. انتظر %1$d ثانية.</string>
+    <string name="delete_digit">حذف</string>
+
+    <string name="parent_area">منطقة الأهل</string>
+    <string name="child_mode">وضع الطفل</string>
+    <string name="star_balance">رصيد النجوم</string>
+    <string name="give_a_star">امنح نجمة</string>
+    <string name="star_given">تم منح نجمة!</string>
+    <string name="quick_reasons">أسباب سريعة</string>
+    <string name="reason_shared">شارك ألعابه</string>
+    <string name="reason_ate">أكل جيداً</string>
+    <string name="reason_tidy">رتّب أغراضه</string>
+    <string name="reason_please">قال من فضلك</string>
+    <string name="orders">الطلبات</string>
+    <string name="shop_items">عناصر المتجر</string>
+    <string name="history">السجل</string>
+    <string name="settings">الإعدادات</string>
+
+    <string name="new_wish">أمنية جديدة</string>
+    <string name="approved">تمت الموافقة</string>
+    <string name="approve">موافقة</string>
+    <string name="decline">رفض</string>
+    <string name="mark_bought">تم الشراء</string>
+    <string name="buy_offline">اشترِه من المتجر ثم اضغط بالأسفل.</string>
+    <string name="deduct_note">تُخصم النجوم من الجرة فقط عند الضغط على «تم الشراء».</string>
+    <string name="not_enough">لا توجد نجوم كافية في الجرة بعد.</string>
+    <string name="no_orders">لا توجد طلبات الآن</string>
+    <string name="saved_wishes">أمنيات محفوظة</string>
+    <string name="remove">إزالة</string>
+
+    <string name="add_item">إضافة عنصر</string>
+    <string name="edit_item">تعديل العنصر</string>
+    <string name="edit">تعديل</string>
+    <string name="name_en">الاسم (بالإنجليزية)</string>
+    <string name="name_ar">الاسم (بالعربية)</string>
+    <string name="price_stars">السعر بالنجوم</string>
+    <string name="choose_picture">اختر صورة</string>
+    <string name="pick_photo">اختر صورة من المعرض</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="delete_item_question">هل تريد حذف هذا العنصر من المتجر؟</string>
+    <string name="plus">أكثر</string>
+    <string name="minus">أقل</string>
+
+    <string name="awarded">نجمة ممنوحة</string>
+    <string name="purchased">تم الشراء</string>
+    <string name="no_history">لا شيء هنا بعد</string>
+
+    <string name="language">اللغة</string>
+    <string name="child_name">اسم الطفل</string>
+    <string name="change_pin">تغيير الرمز</string>
+    <string name="new_pin">رمز جديد من 4 أرقام</string>
+</resources>

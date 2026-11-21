@@ -1,0 +1,137 @@
+package com.example.starjar.ui
+
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.starjar.R
+
+@Composable
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
+    val child by vm.child.collectAsStateWithLifecycle()
+    var name by remember { mutableStateOf("") }
+    var showPinDialog by remember { mutableStateOf(false) }
+    val language = LocalConfiguration.current.locales[0].language
+
+    LaunchedEffect(child?.id) { name = child?.name.orEmpty() }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Palette.Lavender)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            BackButton(onBack, background = Palette.LavenderDark)
+            ScreenTitle(stringResource(R.string.settings))
+        }
+
+        Text(stringResource(R.string.child_name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.InkSoft)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(30) },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+            Button(
+                onClick = { vm.renameChild(name.trim()) },
+                modifier = Modifier.height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Palette.Purple, contentColor = Color.White)
+            ) { Text(stringResource(R.string.save), fontWeight = FontWeight.ExtraBold) }
+        }
+
+        Text(stringResource(R.string.language), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.InkSoft)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LanguageButton("English", language != "ar", Modifier.weight(1f)) {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
+            }
+            LanguageButton("العربية", language == "ar", Modifier.weight(1f)) {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ar"))
+            }
+        }
+
+        OutlinedButton(
+            onClick = { showPinDialog = true },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) { Text(stringResource(R.string.change_pin), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Palette.Ink) }
+    }
+
+    if (showPinDialog) {
+        var newPin by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showPinDialog = false },
+            title = { Text(stringResource(R.string.change_pin)) },
+            text = {
+                OutlinedTextField(
+                    value = newPin,
+                    onValueChange = { newPin = it.filter(Char::isDigit).take(4) },
+                    label = { Text(stringResource(R.string.new_pin)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newPin.length == 4,
+                    onClick = { vm.pin.setPin(newPin); showPinDialog = false }
+                ) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPinDialog = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun LanguageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(56.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) Palette.Purple else Color.White,
+            contentColor = if (selected) Color.White else Palette.Ink
+        )
+    ) { Text(label, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) }
+}

@@ -1,0 +1,67 @@
+package com.example.starjar.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.starjar.data.Child
+import com.example.starjar.data.OrderWithItem
+import com.example.starjar.data.ShopItem
+import com.example.starjar.data.StarRepository
+import com.example.starjar.data.WishResult
+import com.example.starjar.security.PinStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewModel() {
+
+    private fun <T> Flow<T>.hot(initial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    /** null until the first database read, so the jar never celebrates on app start. */
+    val balance: StateFlow<Int?> = repo.balance.map<Int, Int?> { it }.hot(null)
+    val child: StateFlow<Child?> = repo.child.hot(null)
+    val shopItems = repo.shopItems.hot(emptyList())
+    val openOrders = repo.openOrders.hot(emptyList())
+    val wishes = repo.wishes.hot(emptyList())
+    val history = repo.history.hot(emptyList())
+    val requestedCount = repo.requestedCount.hot(0)
+    val activeItemIds = repo.activeItemIds.hot(emptyList())
+
+    /** Last star count the child saw, so returning to child mode plays the "new star" drop. */
+    var lastSeenStars: Int? = null
+
+    private val _unlocked = MutableStateFlow(false)
+    val unlocked: StateFlow<Boolean> = _unlocked
+    fun unlock() { _unlocked.value = true }
+    fun lock() { _unlocked.value = false }
+
+    init {
+        viewModelScope.launch { repo.ensureSeed() }
+    }
+
+    fun award(reason: String?) { viewModelScope.launch { repo.awardStar(reason) } }
+
+    fun wish(item: ShopItem, onResult: (WishResult) -> Unit) {
+        viewModelScope.launch { onResult(repo.wish(item)) }
+    }
+
+    fun askNow(o: OrderWithItem, onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch { onResult(repo.askNow(o)) }
+    }
+
+    fun approve(orderId: Long) { viewModelScope.launch { repo.approve(orderId) } }
+    fun decline(orderId: Long) { viewModelScope.launch { repo.decline(orderId) } }
+    fun removeWish(orderId: Long) { viewModelScope.launch { repo.removeWish(orderId) } }
+
+    fun markBought(o: OrderWithItem, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch { onResult(repo.markBought(o)) }
+    }
+
+    fun saveItem(item: ShopItem) { viewModelScope.launch { repo.saveItem(item) } }
+    fun archiveItem(id: Long) { viewModelScope.launch { repo.archiveItem(id) } }
+    fun renameChild(name: String) { viewModelScope.launch { repo.renameChild(name) } }
+}

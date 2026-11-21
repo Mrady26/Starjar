@@ -1,0 +1,110 @@
+package com.example.starjar.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.starjar.R
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ChildHomeScreen(
+    vm: AppViewModel,
+    onShop: () -> Unit,
+    onWishes: () -> Unit,
+    onParent: () -> Unit
+) {
+    val balance by vm.balance.collectAsStateWithLifecycle()
+    val child by vm.child.collectAsStateWithLifecycle()
+    val stars = balance
+
+    Column(
+        Modifier.fillMaxSize().background(Palette.Cream).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Hidden parent entry: long-press so a small child can't open it by accident.
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Palette.Sand)
+                    .combinedClickable(onClick = {}, onLongClick = onParent),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Filled.Lock, stringResource(R.string.parent_area), tint = Palette.Ink)
+            }
+        }
+
+        val name = child?.name.orEmpty()
+        if (name.isNotBlank()) {
+            Text(name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StarIcon(52.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "${stars ?: 0}",
+                fontSize = 76.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Palette.Ink
+            )
+        }
+        Text(
+            stringResource(R.string.my_stars),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Palette.InkSoft
+        )
+
+        Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+            if (stars != null) {
+                StarJar(
+                    stars = stars,
+                    initialPrevious = vm.lastSeenStars ?: stars,
+                    onSeen = { vm.lastSeenStars = it },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            BigIconButton(
+                stringResource(R.string.shop), Icons.Filled.ShoppingCart,
+                Palette.Purple, androidx.compose.ui.graphics.Color.White,
+                Modifier.weight(1f), onShop
+            )
+            BigIconButton(
+                stringResource(R.string.my_wishes), Icons.Filled.Favorite,
+                Palette.Coral, Palette.CoralInk,
+                Modifier.weight(1f), onWishes
+            )
+        }
+    }
+}
