@@ -88,4 +88,21 @@
     <string name="action_stars">Stars for this action</string>
     <string name="no_actions">No actions yet</string>
     <string name="delete_action_question">Delete this action?</string>
+
+    <string name="goals">Goals</string>
+    <string name="my_goals">My Goals</string>
+    <string name="add_goal">Add goal</string>
+    <string name="edit_goal">Edit goal</string>
+    <string name="goal_target">How many times?</string>
+    <string name="goal_reward">Bonus stars</string>
+    <string name="goal_link">What counts</string>
+    <string name="goal_manual">Parent counts</string>
+    <string name="goal_reached">Goal reached!</string>
+    <string name="goal_progress">%1$d / %2$d</string>
+    <string name="no_goals">No goals yet</string>
+    <string name="add_one">Add one</string>
+    <string name="delete_goal_question">Delete this goal?</string>
+    <string name="child_photo">Child\'s photo</string>
+    <string name="change_photo">Choose photo</string>
+    <string name="remove_photo">Remove photo</string>
 </resources>

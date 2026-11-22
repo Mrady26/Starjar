@@ -8,12 +8,14 @@ enum class TransactionType { AWARD, PURCHASE }
 enum class ImageType { GALLERY, ICON }
 enum class OrderStatus { WISH, REQUESTED, APPROVED, DELIVERED, DECLINED }
 enum class CompletionStatus { PENDING, APPROVED }
+enum class GoalStatus { ACTIVE, COMPLETED, ARCHIVED }
 
 @Entity(tableName = "children")
 data class Child(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val avatarId: Int = 0
+    val avatarId: Int = 0,
+    val photoPath: String? = null
 )
 
 // Balance is never stored: it is the SUM of these rows (+1 award, -price purchase).
@@ -70,4 +72,23 @@ data class ActionCompletion(
     val day: Long,
     val status: CompletionStatus,
     val createdAt: Long = System.currentTimeMillis()
+)
+
+/**
+ * A goal such as "Brush teeth 7 times". If [actionId] is set, every approved completion of that
+ * action since [startDay] counts. If it is null, the parent adds progress by hand.
+ * Reaching [targetCount] pays [rewardStars] bonus stars once.
+ */
+@Entity(tableName = "goals")
+data class Goal(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val titleEn: String,
+    val titleAr: String,
+    val iconKey: String,
+    val targetCount: Int,
+    val rewardStars: Int,
+    val actionId: Long? = null,
+    val startDay: Long,
+    val manualProgress: Int = 0,
+    val status: GoalStatus = GoalStatus.ACTIVE
 )

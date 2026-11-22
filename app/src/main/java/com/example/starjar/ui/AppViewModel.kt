@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.starjar.data.Child
 import com.example.starjar.data.CompletionWithAction
 import com.example.starjar.data.DailyAction
+import com.example.starjar.data.Goal
+import com.example.starjar.data.PhotoStore
+import com.example.starjar.data.goalProgress
 import com.example.starjar.data.OrderWithItem
 import com.example.starjar.data.ShopItem
 import com.example.starjar.data.StarRepository
@@ -14,6 +17,7 @@ import com.example.starjar.security.PinStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +45,8 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
     val actions = repo.actions.hot(emptyList())
     val pendingActions = repo.pendingActions.hot(emptyList())
     val pendingActionCount = repo.pendingActionCount.hot(0)
+
+    val goals = combine(repo.goals, repo.approvedCompletions) { g, a -> goalProgress(g, a) }.hot(emptyList())
 
     /** Today's day number; re-checked every minute so the checklist resets at midnight. */
     private val today: StateFlow<Long> = flow {
@@ -93,4 +99,16 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
     fun rejectCompletion(id: Long) { viewModelScope.launch { repo.rejectCompletion(id) } }
     fun saveAction(action: DailyAction) { viewModelScope.launch { repo.saveAction(action) } }
     fun archiveAction(id: Long) { viewModelScope.launch { repo.archiveAction(id) } }
+
+    fun saveGoal(goal: Goal) { viewModelScope.launch { repo.saveGoal(goal) } }
+    fun archiveGoal(id: Long) { viewModelScope.launch { repo.archiveGoal(id) } }
+    fun addManualProgress(goalId: Long) { viewModelScope.launch { repo.addManualProgress(goalId) } }
+
+    fun setChildPhoto(path: String?) {
+        val old = child.value?.photoPath
+        viewModelScope.launch {
+            repo.setChildPhoto(path)
+            if (old != null && old != path) PhotoStore.delete(old)
+        }
+    }
 }

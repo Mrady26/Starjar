@@ -23,6 +23,9 @@ interface ChildDao {
 
     @Query("UPDATE children SET name = :name WHERE id = (SELECT id FROM children ORDER BY id LIMIT 1)")
     suspend fun rename(name: String)
+
+    @Query("UPDATE children SET photoPath = :path WHERE id = (SELECT id FROM children ORDER BY id LIMIT 1)")
+    suspend fun setPhoto(path: String?)
 }
 
 @Dao
@@ -133,4 +136,32 @@ interface ActionDao {
 
     @Query("SELECT COUNT(*) FROM action_completions WHERE status = 'PENDING'")
     fun pendingCount(): Flow<Int>
+
+    @Query("SELECT * FROM action_completions WHERE status = 'APPROVED'")
+    fun approvedCompletions(): Flow<List<ActionCompletion>>
+
+    @Query("SELECT COUNT(*) FROM action_completions WHERE actionId = :actionId AND day >= :startDay AND status = 'APPROVED'")
+    suspend fun approvedCount(actionId: Long, startDay: Long): Int
+}
+
+@Dao
+interface GoalDao {
+    @Insert
+    suspend fun insert(goal: Goal): Long
+
+    @Update
+    suspend fun update(goal: Goal)
+
+    /** Active goals first, then completed ones. */
+    @Query("SELECT * FROM goals WHERE status != 'ARCHIVED' ORDER BY status, id")
+    fun goals(): Flow<List<Goal>>
+
+    @Query("SELECT * FROM goals WHERE status = 'ACTIVE'")
+    suspend fun activeNow(): List<Goal>
+
+    @Query("UPDATE goals SET status = :status WHERE id = :id")
+    suspend fun setStatus(id: Long, status: GoalStatus)
+
+    @Query("UPDATE goals SET manualProgress = manualProgress + 1 WHERE id = :id AND status = 'ACTIVE'")
+    suspend fun bumpManual(id: Long)
 }

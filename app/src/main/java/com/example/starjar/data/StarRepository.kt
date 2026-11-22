@@ -10,6 +10,7 @@ class StarRepository(private val db: StarJarDatabase) {
     private val shop = db.shopDao()
     private val orders = db.orderDao()
     private val actionDao = db.actionDao()
+    private val goalDao = db.goalDao()
 
     val child = children.child()
     val balance = stars.balance()
@@ -22,6 +23,8 @@ class StarRepository(private val db: StarJarDatabase) {
     val actions = actionDao.actions()
     val pendingActions = actionDao.pending()
     val pendingActionCount = actionDao.pendingCount()
+    val goals = goalDao.goals()
+    val approvedCompletions = actionDao.approvedCompletions()
 
     /** First run: one child profile and a few sample items the parent can edit or delete. */
     suspend fun ensureSeed() {
@@ -88,6 +91,12 @@ class StarRepository(private val db: StarJarDatabase) {
 
     /** Parent ticks an action: stars right away (or approves it if the child already tapped). */
     suspend fun parentTick(action: DailyAction, day: Long): Boolean = db.withTransaction {
+        val ok = tickOnce(action, day)
+        if (ok) checkGoals()
+        ok
+    }
+
+    private suspend fun tickOnce(action: DailyAction, day: Long): Boolean = run {
         val existing = actionDao.completion(action.id, day)
         if (existing == null) {
             actionDao.insertCompletion(
@@ -105,8 +114,14 @@ class StarRepository(private val db: StarJarDatabase) {
     }
 
     suspend fun approveCompletion(c: CompletionWithAction): Boolean = db.withTransaction {
+        val ok = approveOnce(c)
+        if (ok) checkGoals()
+        ok
+    }
+
+    private suspend fun approveOnce(c: CompletionWithAction): Boolean = run {
         val current = actionDao.completionById(c.completion.id)
-        if (current == null || current.status != CompletionStatus.PENDING) return@withTransaction false
+        if (current == null || current.status != CompletionStatus.PENDING) return@run false
         actionDao.setCompletionStatus(current.id, CompletionStatus.APPROVED)
         awardFor(c.action)
         true
@@ -120,6 +135,39 @@ class StarRepository(private val db: StarJarDatabase) {
     }
 
     suspend fun archiveAction(id: Long) = actionDao.archive(id)
+
+    suspend fun saveGoal(goal: Goal) = db.withTransaction {
+        if (goal.id == 0L) goalDao.insert(goal) else goalDao.update(goal)
+        checkGoals()
+    }
+
+    suspend fun archiveGoal(id: Long) = goalDao.setStatus(id, GoalStatus.ARCHIVED)
+
+    suspend fun addManualProgress(goalId: Long) = db.withTransaction {
+        goalDao.bumpManual(goalId)
+        checkGoals()
+    }
+
+    suspend fun setChildPhoto(path: String?) = children.setPhoto(path)
+
+    /** Pays the bonus (once) for every active goal that has reached its target. */
+    private suspend fun checkGoals() {
+        for (goal in goalDao.activeNow()) {
+            val current =
+                if (goal.actionId == null) goal.manualProgress
+                else actionDao.approvedCount(goal.actionId, goal.startDay)
+            if (current >= goal.targetCount) {
+                goalDao.setStatus(goal.id, GoalStatus.COMPLETED)
+                stars.insert(
+                    StarTransaction(
+                        amount = goal.rewardStars,
+                        reason = goal.titleEn.ifBlank { goal.titleAr },
+                        type = TransactionType.AWARD
+                    )
+                )
+            }
+        }
+    }
 
     private suspend fun awardFor(action: DailyAction) {
         stars.insert(

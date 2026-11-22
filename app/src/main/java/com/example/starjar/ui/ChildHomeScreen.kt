@@ -50,7 +50,15 @@ fun ChildHomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Hidden parent entry: long-press so a small child can't open it by accident.
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ChildAvatar(child?.photoPath, 56.dp)
+                Text(child?.name.orEmpty(), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+            }
             Box(
                 Modifier
                     .size(48.dp)
@@ -63,10 +71,6 @@ fun ChildHomeScreen(
             }
         }
 
-        val name = child?.name.orEmpty()
-        if (name.isNotBlank()) {
-            Text(name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             StarIcon(52.dp)
             Spacer(Modifier.width(10.dp))

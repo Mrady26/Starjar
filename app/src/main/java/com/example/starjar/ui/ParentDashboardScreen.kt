@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingBag
@@ -55,6 +56,7 @@ fun ParentDashboardScreen(
     onChildMode: () -> Unit,
     onOrders: () -> Unit,
     onActions: () -> Unit,
+    onGoals: () -> Unit,
     onItems: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit
@@ -152,6 +154,7 @@ fun ParentDashboardScreen(
 
         NavRow(Icons.Filled.ShoppingCart, stringResource(R.string.orders), requested, onOrders)
         NavRow(Icons.Filled.CheckCircle, stringResource(R.string.daily_actions), pendingActions, onActions)
+        NavRow(Icons.Filled.EmojiEvents, stringResource(R.string.goals), 0, onGoals)
         NavRow(Icons.Filled.ShoppingBag, stringResource(R.string.shop_items), 0, onItems)
         NavRow(Icons.Filled.History, stringResource(R.string.history), 0, onHistory)
         NavRow(Icons.Filled.Settings, stringResource(R.string.settings), 0, onSettings)

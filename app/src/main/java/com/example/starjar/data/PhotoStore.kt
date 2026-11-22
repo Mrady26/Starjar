@@ -13,6 +13,18 @@ import kotlin.math.max
 
 /** Copies a gallery photo into the app's own storage so it survives if the original is deleted. */
 object PhotoStore {
+    /** Deletes a photo we copied earlier (only inside our own item_photos folder). */
+    suspend fun delete(path: String) {
+        withContext(Dispatchers.IO) {
+            try {
+                val file = File(path)
+                if (file.parentFile?.name == "item_photos") file.delete()
+            } catch (e: Exception) {
+                // Nothing to clean up.
+            }
+        }
+    }
+
     suspend fun copyIntoApp(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
         try {
             val resolver = context.contentResolver

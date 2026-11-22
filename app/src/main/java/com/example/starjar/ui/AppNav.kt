@@ -21,9 +21,10 @@ object Routes {
     const val SETTINGS = "settings"
     const val DAY = "day"
     const val ACTIONS = "actions"
+    const val GOALS = "goals"
 }
 
-private val parentRoutes = setOf(Routes.PARENT, Routes.ORDERS, Routes.ITEMS, Routes.HISTORY, Routes.SETTINGS, Routes.ACTIONS)
+private val parentRoutes = setOf(Routes.PARENT, Routes.ORDERS, Routes.ITEMS, Routes.HISTORY, Routes.SETTINGS, Routes.ACTIONS, Routes.GOALS)
 
 @Composable
 fun AppNav(vm: AppViewModel) {
@@ -75,12 +76,14 @@ fun AppNav(vm: AppViewModel) {
                 },
                 onOrders = { nav.navigate(Routes.ORDERS) },
                 onActions = { nav.navigate(Routes.ACTIONS) },
+                onGoals = { nav.navigate(Routes.GOALS) },
                 onItems = { nav.navigate(Routes.ITEMS) },
                 onHistory = { nav.navigate(Routes.HISTORY) },
                 onSettings = { nav.navigate(Routes.SETTINGS) }
             )
         }
         composable(Routes.DAY) { ChildDayScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.GOALS) { ParentGoalsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.ACTIONS) { ParentActionsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.ORDERS) { OrdersScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.ITEMS) { ItemsScreen(vm, onBack = { nav.popBackStack() }) }

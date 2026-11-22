@@ -44,6 +44,7 @@ fun ChildDayScreen(vm: AppViewModel, onBack: () -> Unit) {
     val balanceValue by vm.balance.collectAsStateWithLifecycle()
     val actions by vm.actions.collectAsStateWithLifecycle()
     val done by vm.todayCompletions.collectAsStateWithLifecycle()
+    val goals by vm.goals.collectAsStateWithLifecycle()
     val speak = rememberSpeaker()
 
     Column(Modifier.fillMaxSize().background(Palette.Cream).padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -68,6 +69,16 @@ fun ChildDayScreen(vm: AppViewModel, onBack: () -> Unit) {
             items(actions, key = { it.id }) { action ->
                 val status = done.firstOrNull { it.actionId == action.id }?.status
                 ActionCard(action, status, speak) { vm.childMarkDone(action) }
+            }
+            if (goals.isNotEmpty()) {
+                item(key = "goals-title") {
+                    Text(
+                        stringResource(R.string.my_goals),
+                        modifier = Modifier.padding(top = 10.dp),
+                        fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink
+                    )
+                }
+                items(goals, key = { "g${it.goal.id}" }) { GoalCard(it) }
             }
         }
     }

@@ -1,6 +1,13 @@
 package com.example.starjar.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.example.starjar.data.PhotoStore
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +53,13 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var showPinDialog by remember { mutableStateOf(false) }
     val language = LocalConfiguration.current.locales[0].language
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            scope.launch { PhotoStore.copyIntoApp(context, uri)?.let { vm.setChildPhoto(it) } }
+        }
+    }
 
     LaunchedEffect(child?.id) { name = child?.name.orEmpty() }
 
@@ -60,6 +74,23 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             BackButton(onBack, background = Palette.LavenderDark)
             ScreenTitle(stringResource(R.string.settings))
+        }
+
+        Text(stringResource(R.string.child_photo), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.InkSoft)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            ChildAvatar(child?.photoPath, 88.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Palette.Purple, contentColor = Color.White)
+                ) { Text(stringResource(R.string.change_photo), fontWeight = FontWeight.ExtraBold) }
+                if (child?.photoPath != null) {
+                    OutlinedButton(onClick = { vm.setChildPhoto(null) }, shape = RoundedCornerShape(16.dp)) {
+                        Text(stringResource(R.string.remove_photo), color = Palette.Ink)
+                    }
+                }
+            }
         }
 
         Text(stringResource(R.string.child_name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.InkSoft)

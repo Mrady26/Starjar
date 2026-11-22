@@ -1,10 +1,11 @@
 # Testing Star Jar from a phone
 
 ## 1. Automatic checks (every push, no computer needed)
-GitHub builds the app and runs 23 unit tests in the cloud (`.github/workflows/build.yml`):
+GitHub builds the app and runs 31 unit tests in the cloud (`.github/workflows/build.yml`):
 - Repository rules: balance, wish vs saved wish, duplicates, deduct only when bought, decline costs nothing, not enough stars, ask-now, first-run seed
 - PIN: set, verify, change, lock after 3 wrong tries
 - Daily actions: child tap waits for parent, one tap per day, approve gives stars once, parent tick, "Not yet", day changes at midnight, and a check that the database upgrade matches what the app expects
+- Goals: bonus paid once, counts only approved days from the start date, waiting taps don't count, lowering the target, child photo set/remove, and the second database upgrade check
 Green tick = it builds and these rules hold. Red cross = open the run, copy the red error text, send it to Claude.
 
 ## 2. On your phone (about 10 minutes, after installing the APK)
@@ -35,3 +36,13 @@ IMPORTANT: install the new APK over the old one (do NOT uninstall), so you also 
 - [ ] Add, edit and delete an action (open it by tapping its name); try an Arabic name and 2 stars
 - [ ] Switch to Arabic: My Day and Daily actions are right-to-left
 - [ ] Next morning: all actions are un-ticked again
+
+## Goals and child photo (added in update 2)
+Install the new APK over the old one (do NOT uninstall). Your stars, items and actions should all still be there.
+- [ ] Settings > Child's photo > Choose photo: pick a photo; it appears round next to the name on the child Home screen
+- [ ] Remove photo: the friendly face comes back
+- [ ] Parent area > Goals > Add goal: title, how many times (7), bonus stars (3), "What counts" = Brush teeth
+- [ ] Child > My Day: the goal shows under "My Goals" with an empty progress bar
+- [ ] Approve/tick Brush teeth on different days (or edit the goal to 1 time to test fast): progress moves, then "Goal reached!" and the bonus stars arrive once
+- [ ] Add a goal with "Parent counts" and press the gold + button until it completes
+- [ ] Edit a goal, then delete one; switch to Arabic and check right-to-left

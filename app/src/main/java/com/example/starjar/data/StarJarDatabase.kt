@@ -10,9 +10,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Child::class, StarTransaction::class, ShopItem::class, Order::class,
-        DailyAction::class, ActionCompletion::class
+        DailyAction::class, ActionCompletion::class, Goal::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class StarJarDatabase : RoomDatabase() {
@@ -21,11 +21,12 @@ abstract class StarJarDatabase : RoomDatabase() {
     abstract fun shopDao(): ShopDao
     abstract fun orderDao(): OrderDao
     abstract fun actionDao(): ActionDao
+    abstract fun goalDao(): GoalDao
 
     companion object {
         fun build(context: Context): StarJarDatabase =
             Room.databaseBuilder(context, StarJarDatabase::class.java, "starjar.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(object : RoomDatabase.Callback() {
                     // Brand-new installs start with a few sample daily actions.
                     override fun onCreate(db: SupportSQLiteDatabase) = insertDefaultActions(db)
@@ -46,6 +47,19 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         MIGRATION_1_2_SQL.forEach { db.execSQL(it) }
         insertDefaultActions(db)
+    }
+}
+
+/** Must stay identical to what Room generates (a unit test checks this). */
+val MIGRATION_2_3_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `titleEn` TEXT NOT NULL, `titleAr` TEXT NOT NULL, `iconKey` TEXT NOT NULL, `targetCount` INTEGER NOT NULL, `rewardStars` INTEGER NOT NULL, `actionId` INTEGER, `startDay` INTEGER NOT NULL, `manualProgress` INTEGER NOT NULL, `status` TEXT NOT NULL)",
+    "ALTER TABLE `children` ADD COLUMN `photoPath` TEXT"
+)
+
+/** Adds goals and the child's photo; all existing data is kept. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_2_3_SQL.forEach { db.execSQL(it) }
     }
 }
 
