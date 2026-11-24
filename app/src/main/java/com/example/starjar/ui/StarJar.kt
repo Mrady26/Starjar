@@ -108,7 +108,7 @@ private fun DrawScope.drawStar(cx: Float, cy: Float, r: Float) {
     drawPath(path, Palette.GoldDeep, style = Stroke(width = r * 0.12f, join = StrokeJoin.Round))
 }
 
-private fun starPath(cx: Float, cy: Float, r: Float): Path {
+internal fun starPath(cx: Float, cy: Float, r: Float): Path {
     val path = Path()
     val inner = r * 0.45f
     for (i in 0 until 10) {
@@ -122,7 +122,7 @@ private fun starPath(cx: Float, cy: Float, r: Float): Path {
     return path
 }
 
-private fun playChime() {
+internal fun playChime() {
     try {
         val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 70)
         tone.startTone(ToneGenerator.TONE_PROP_ACK, 250)

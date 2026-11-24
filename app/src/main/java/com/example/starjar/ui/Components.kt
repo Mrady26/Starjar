@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +47,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.starjar.R
@@ -153,18 +155,22 @@ fun BigIconButton(
     background: Color,
     contentColor: Color,
     modifier: Modifier = Modifier,
+    height: Dp = 128.dp,
+    iconSize: Dp = 44.dp,
+    labelSize: TextUnit = 22.sp,
     onClick: () -> Unit
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(128.dp),
+        modifier = modifier.height(height),
         shape = RoundedCornerShape(28.dp),
+        contentPadding = PaddingValues(4.dp),
         colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = contentColor)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(44.dp))
+            Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
             Spacer(Modifier.height(6.dp))
-            Text(label, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text(label, fontSize = labelSize, fontWeight = FontWeight.ExtraBold)
         }
     }
 }

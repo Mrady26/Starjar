@@ -39,6 +39,13 @@ interface StarDao {
     @Query("SELECT COALESCE(SUM(amount), 0) FROM star_transactions")
     suspend fun balanceNow(): Int
 
+    /** Stars ever earned (never goes down when stars are spent). */
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM star_transactions WHERE type = 'AWARD'")
+    fun earnedTotal(): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM star_transactions WHERE type = 'AWARD'")
+    suspend fun earnedNow(): Int
+
     @Query("SELECT * FROM star_transactions ORDER BY timestamp DESC, id DESC")
     fun history(): Flow<List<StarTransaction>>
 }
@@ -142,6 +149,12 @@ interface ActionDao {
 
     @Query("SELECT COUNT(*) FROM action_completions WHERE actionId = :actionId AND day >= :startDay AND status = 'APPROVED'")
     suspend fun approvedCount(actionId: Long, startDay: Long): Int
+
+    @Query("SELECT COUNT(*) FROM daily_actions WHERE isActive = 1")
+    suspend fun activeCount(): Int
+
+    @Query("SELECT COUNT(*) FROM action_completions c JOIN daily_actions a ON a.id = c.actionId WHERE c.day = :day AND c.status = 'APPROVED' AND a.isActive = 1")
+    suspend fun approvedActiveCountForDay(day: Long): Int
 }
 
 @Dao
@@ -164,4 +177,48 @@ interface GoalDao {
 
     @Query("UPDATE goals SET manualProgress = manualProgress + 1 WHERE id = :id AND status = 'ACTIVE'")
     suspend fun bumpManual(id: Long)
+}
+
+data class AdventureWithOptions(
+    @Embedded val adventure: Adventure,
+    @Relation(parentColumn = "id", entityColumn = "adventureId") val options: List<TreasureOption>
+)
+
+@Dao
+interface AdventureDao {
+    @Insert
+    suspend fun insert(adventure: Adventure): Long
+
+    @Insert
+    suspend fun insertOption(option: TreasureOption): Long
+
+    /** The adventure in progress (or finished but not yet handed over), if any. */
+    @Transaction
+    @Query("SELECT * FROM adventures WHERE status != 'DELIVERED' ORDER BY id DESC LIMIT 1")
+    fun current(): Flow<AdventureWithOptions?>
+
+    @Query("SELECT * FROM adventures WHERE status != 'DELIVERED' ORDER BY id DESC LIMIT 1")
+    suspend fun currentNow(): Adventure?
+
+    @Query("UPDATE adventures SET characterKey = :characterKey, chosenOptionId = :optionId WHERE id = :id")
+    suspend fun choose(id: Long, characterKey: String, optionId: Long)
+
+    @Query("UPDATE adventures SET status = :status WHERE id = :id")
+    suspend fun setStatus(id: Long, status: AdventureStatus)
+}
+
+@Dao
+interface StickerDao {
+    /** Ignored (returns -1) if a sticker with the same kindKey already exists. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(sticker: Sticker): Long
+
+    @Query("SELECT * FROM stickers ORDER BY earnedAt DESC, id DESC")
+    fun all(): Flow<List<Sticker>>
+
+    @Query("SELECT * FROM stickers WHERE seen = 0 ORDER BY id")
+    fun unseen(): Flow<List<Sticker>>
+
+    @Query("UPDATE stickers SET seen = 1 WHERE id = :id")
+    suspend fun markSeen(id: Long)
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,10 +41,14 @@ fun ChildHomeScreen(
     onShop: () -> Unit,
     onWishes: () -> Unit,
     onDay: () -> Unit,
+    onAdventure: () -> Unit,
+    onStickers: () -> Unit,
     onParent: () -> Unit
 ) {
     val balance by vm.balance.collectAsStateWithLifecycle()
     val child by vm.child.collectAsStateWithLifecycle()
+    val adventure by vm.adventure.collectAsStateWithLifecycle()
+    val unseen by vm.unseenStickers.collectAsStateWithLifecycle()
     val stars = balance
 
     Column(
@@ -88,6 +94,11 @@ fun ChildHomeScreen(
             color = Palette.InkSoft
         )
 
+        adventure?.let {
+            Spacer(Modifier.height(10.dp))
+            AdventureStrip(it, onClick = onAdventure)
+        }
+
         Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             if (stars != null) {
                 StarJar(
@@ -106,17 +117,29 @@ fun ChildHomeScreen(
             height = 80.dp,
             onClick = onDay
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BigIconButton(
                 stringResource(R.string.shop), Icons.Filled.ShoppingCart,
                 Palette.Purple, androidx.compose.ui.graphics.Color.White,
-                Modifier.weight(1f), onShop
+                Modifier.weight(1f), height = 104.dp, iconSize = 36.dp, labelSize = 16.sp,
+                onClick = onShop
             )
             BigIconButton(
                 stringResource(R.string.my_wishes), Icons.Filled.Favorite,
                 Palette.Coral, Palette.CoralInk,
-                Modifier.weight(1f), onWishes
+                Modifier.weight(1f), height = 104.dp, iconSize = 36.dp, labelSize = 16.sp,
+                onClick = onWishes
+            )
+            BigIconButton(
+                stringResource(R.string.stickers), Icons.Filled.Star,
+                Palette.Gold, Palette.Ink,
+                Modifier.weight(1f), height = 104.dp, iconSize = 36.dp, labelSize = 16.sp,
+                onClick = onStickers
             )
         }
+    }
+
+    unseen.firstOrNull()?.let { sticker ->
+        StickerCelebration(sticker) { vm.markStickerSeen(sticker.id) }
     }
 }

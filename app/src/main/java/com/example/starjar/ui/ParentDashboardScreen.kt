@@ -22,9 +22,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.starjar.R
+import com.example.starjar.data.AdventureStatus
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -57,6 +60,8 @@ fun ParentDashboardScreen(
     onOrders: () -> Unit,
     onActions: () -> Unit,
     onGoals: () -> Unit,
+    onAdventure: () -> Unit,
+    onStickers: () -> Unit,
     onItems: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit
@@ -66,6 +71,7 @@ fun ParentDashboardScreen(
     val balanceValue by vm.balance.collectAsStateWithLifecycle()
     val requested by vm.requestedCount.collectAsStateWithLifecycle()
     val pendingActions by vm.pendingActionCount.collectAsStateWithLifecycle()
+    val adventure by vm.adventure.collectAsStateWithLifecycle()
     var reason by remember { mutableStateOf<Int?>(null) }
     var given by remember { mutableStateOf(false) }
 
@@ -155,6 +161,11 @@ fun ParentDashboardScreen(
         NavRow(Icons.Filled.ShoppingCart, stringResource(R.string.orders), requested, onOrders)
         NavRow(Icons.Filled.CheckCircle, stringResource(R.string.daily_actions), pendingActions, onActions)
         NavRow(Icons.Filled.EmojiEvents, stringResource(R.string.goals), 0, onGoals)
+        NavRow(
+            Icons.Filled.Explore, stringResource(R.string.adventure),
+            if (adventure?.adventure?.status == AdventureStatus.COMPLETED) 1 else 0, onAdventure
+        )
+        NavRow(Icons.Filled.Star, stringResource(R.string.stickers), 0, onStickers)
         NavRow(Icons.Filled.ShoppingBag, stringResource(R.string.shop_items), 0, onItems)
         NavRow(Icons.Filled.History, stringResource(R.string.history), 0, onHistory)
         NavRow(Icons.Filled.Settings, stringResource(R.string.settings), 0, onSettings)

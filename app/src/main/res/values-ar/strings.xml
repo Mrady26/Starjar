@@ -105,4 +105,27 @@
     <string name="child_photo">صورة الطفل</string>
     <string name="change_photo">اختر صورة</string>
     <string name="remove_photo">إزالة الصورة</string>
+
+    <string name="adventure">المغامرة</string>
+    <string name="adventure_none">لا توجد مغامرة بعد. اطلب من ماما أو بابا أن يبدآ واحدة!</string>
+    <string name="pick_treasure">اختر كنزك</string>
+    <string name="pick_friend">اختر صديقك</string>
+    <string name="lets_go">هيا بنا!</string>
+    <string name="treasure_found_msg">وجدت الكنز! أخبر ماما أو بابا!</string>
+    <string name="your_treasure">كنزك</string>
+    <string name="stickers">الملصقات</string>
+    <string name="new_sticker">ملصق جديد!</string>
+    <string name="no_stickers">لا توجد ملصقات بعد</string>
+    <string name="give_sticker">امنح ملصقاً</string>
+    <string name="sticker_note">على ماذا؟</string>
+    <string name="special_sticker">ملصق خاص</string>
+    <string name="start_adventure">ابدأ المغامرة</string>
+    <string name="adventure_length">طول الطريق (نجوم)</string>
+    <string name="treasure_options">خيارات الكنز (2 أو 3)</string>
+    <string name="add_treasure">إضافة خيار</string>
+    <string name="waiting_child_choose">بانتظار أن يختار طفلك الكنز</string>
+    <string name="choose_for_child">اختر لطفلك</string>
+    <string name="treasure_given">تم تسليم الكنز</string>
+    <string name="adventure_progress">%1$d / %2$d نجوم</string>
+    <string name="adventure_done_parent">وجد طفلك الكنز! أعطه المكافأة الحقيقية ثم اضغط بالأسفل.</string>
 </resources>

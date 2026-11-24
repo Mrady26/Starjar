@@ -11,6 +11,8 @@ class StarRepository(private val db: StarJarDatabase) {
     private val orders = db.orderDao()
     private val actionDao = db.actionDao()
     private val goalDao = db.goalDao()
+    private val adventureDao = db.adventureDao()
+    private val stickerDao = db.stickerDao()
 
     val child = children.child()
     val balance = stars.balance()
@@ -25,6 +27,10 @@ class StarRepository(private val db: StarJarDatabase) {
     val pendingActionCount = actionDao.pendingCount()
     val goals = goalDao.goals()
     val approvedCompletions = actionDao.approvedCompletions()
+    val adventure = adventureDao.current()
+    val earnedTotal = stars.earnedTotal()
+    val stickers = stickerDao.all()
+    val unseenStickers = stickerDao.unseen()
 
     /** First run: one child profile and a few sample items the parent can edit or delete. */
     suspend fun ensureSeed() {
@@ -32,8 +38,9 @@ class StarRepository(private val db: StarJarDatabase) {
         if (shop.count() == 0) sampleItems.forEach { shop.insert(it) }
     }
 
-    suspend fun awardStar(reason: String?) {
+    suspend fun awardStar(reason: String?) = db.withTransaction {
         stars.insert(StarTransaction(amount = 1, reason = reason, type = TransactionType.AWARD))
+        afterEarning()
     }
 
     /** Child taps "I want this": affordable -> REQUESTED, otherwise saved as a WISH. */
@@ -92,7 +99,7 @@ class StarRepository(private val db: StarJarDatabase) {
     /** Parent ticks an action: stars right away (or approves it if the child already tapped). */
     suspend fun parentTick(action: DailyAction, day: Long): Boolean = db.withTransaction {
         val ok = tickOnce(action, day)
-        if (ok) checkGoals()
+        if (ok) afterEarning(day)
         ok
     }
 
@@ -115,7 +122,7 @@ class StarRepository(private val db: StarJarDatabase) {
 
     suspend fun approveCompletion(c: CompletionWithAction): Boolean = db.withTransaction {
         val ok = approveOnce(c)
-        if (ok) checkGoals()
+        if (ok) afterEarning(c.completion.day)
         ok
     }
 
@@ -138,14 +145,14 @@ class StarRepository(private val db: StarJarDatabase) {
 
     suspend fun saveGoal(goal: Goal) = db.withTransaction {
         if (goal.id == 0L) goalDao.insert(goal) else goalDao.update(goal)
-        checkGoals()
+        afterEarning()
     }
 
     suspend fun archiveGoal(id: Long) = goalDao.setStatus(id, GoalStatus.ARCHIVED)
 
     suspend fun addManualProgress(goalId: Long) = db.withTransaction {
         goalDao.bumpManual(goalId)
-        checkGoals()
+        afterEarning()
     }
 
     suspend fun setChildPhoto(path: String?) = children.setPhoto(path)
@@ -158,6 +165,12 @@ class StarRepository(private val db: StarJarDatabase) {
                 else actionDao.approvedCount(goal.actionId, goal.startDay)
             if (current >= goal.targetCount) {
                 goalDao.setStatus(goal.id, GoalStatus.COMPLETED)
+                giveSticker(
+                    "goal_${goal.id}",
+                    goal.titleEn.ifBlank { goal.titleAr },
+                    goal.titleAr.ifBlank { goal.titleEn },
+                    "trophy"
+                )
                 stars.insert(
                     StarTransaction(
                         amount = goal.rewardStars,
@@ -178,6 +191,89 @@ class StarRepository(private val db: StarJarDatabase) {
             )
         )
     }
+
+    // ---------- Adventure path
+
+    /** Starts a new adventure. False if one is already running or waiting to be handed over. */
+    suspend fun startAdventure(lengthStars: Int, options: List<TreasureOption>): Boolean = db.withTransaction {
+        if (adventureDao.currentNow() != null) return@withTransaction false
+        val id = adventureDao.insert(
+            Adventure(lengthStars = lengthStars.coerceIn(3, 60), startEarned = stars.earnedNow())
+        )
+        options.take(3).forEach { adventureDao.insertOption(it.copy(id = 0, adventureId = id)) }
+        true
+    }
+
+    suspend fun chooseTreasure(adventureId: Long, optionId: Long, characterKey: String) =
+        adventureDao.choose(adventureId, characterKey, optionId)
+
+    /** Parent has given the real reward: the adventure is over and a new one can start. */
+    suspend fun deliverTreasure(adventureId: Long) =
+        adventureDao.setStatus(adventureId, AdventureStatus.DELIVERED)
+
+    // ---------- Stickers
+
+    suspend fun giveCustomSticker(note: String, iconKey: String) {
+        stickerDao.insert(
+            Sticker(
+                kindKey = "gift_${System.currentTimeMillis()}_${(0..9999).random()}",
+                titleEn = note.trim(), titleAr = "", iconKey = iconKey, gift = true
+            )
+        )
+    }
+
+    suspend fun markStickerSeen(id: Long) = stickerDao.markSeen(id)
+
+    private suspend fun giveSticker(key: String, titleEn: String, titleAr: String, iconKey: String) {
+        stickerDao.insert(Sticker(kindKey = key, titleEn = titleEn, titleAr = titleAr, iconKey = iconKey))
+    }
+
+    /** Runs after any star is earned: goals first (they may add bonus stars), then the path and stickers. */
+    private suspend fun afterEarning(day: Long? = null) {
+        checkGoals()
+        checkAdventure()
+        checkStickers(day)
+    }
+
+    private suspend fun checkAdventure() {
+        val adventure = adventureDao.currentNow() ?: return
+        if (adventure.status != AdventureStatus.ACTIVE) return
+        val progress = stars.earnedNow() - adventure.startEarned
+        var step = 5
+        while (step < adventure.lengthStars && step <= progress) {
+            giveSticker(
+                "adv${adventure.id}_m$step",
+                "Adventure: step $step", "المغامرة: الخطوة $step",
+                MILESTONE_ICONS[(step / 5) % MILESTONE_ICONS.size]
+            )
+            step += 5
+        }
+        if (progress >= adventure.lengthStars) {
+            adventureDao.setStatus(adventure.id, AdventureStatus.COMPLETED)
+            giveSticker("adv${adventure.id}_treasure", "Treasure found!", "وجدت الكنز!", "trophy")
+        }
+    }
+
+    private suspend fun checkStickers(day: Long?) {
+        val earned = stars.earnedNow()
+        for (n in STAR_MILESTONES) {
+            if (earned >= n) {
+                val en = if (n == 1) "First star!" else "$n stars!"
+                val ar = if (n == 1) "نجمتي الأولى!" else "$n نجوم!"
+                giveSticker("stars_$n", en, ar, STAR_MILESTONE_ICONS.getValue(n))
+            }
+        }
+        if (day != null) {
+            val active = actionDao.activeCount()
+            if (active > 0 && actionDao.approvedActiveCountForDay(day) >= active) {
+                giveSticker("perfect_$day", "Perfect day!", "يوم رائع!", "sun")
+            }
+        }
+    }
+
+    private val MILESTONE_ICONS = listOf("sun", "flower", "rocket", "music")
+    private val STAR_MILESTONES = listOf(1, 10, 25, 50, 100)
+    private val STAR_MILESTONE_ICONS = mapOf(1 to "star", 10 to "rocket", 25 to "flower", 50 to "sun", 100 to "trophy")
 
     private val sampleItems = listOf(
         ShopItem(nameEn = "Ice cream", nameAr = "آيس كريم", starPrice = 3, imageType = ImageType.ICON, imageRef = "icecream"),

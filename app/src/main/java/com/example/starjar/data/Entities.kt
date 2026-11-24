@@ -9,6 +9,7 @@ enum class ImageType { GALLERY, ICON }
 enum class OrderStatus { WISH, REQUESTED, APPROVED, DELIVERED, DECLINED }
 enum class CompletionStatus { PENDING, APPROVED }
 enum class GoalStatus { ACTIVE, COMPLETED, ARCHIVED }
+enum class AdventureStatus { ACTIVE, COMPLETED, DELIVERED }
 
 @Entity(tableName = "children")
 data class Child(
@@ -91,4 +92,42 @@ data class Goal(
     val startDay: Long,
     val manualProgress: Int = 0,
     val status: GoalStatus = GoalStatus.ACTIVE
+)
+
+/**
+ * A path of [lengthStars] stones to a treasure. Progress = stars EARNED since [startEarned]
+ * (spending stars never moves the character back). The parent supplies the treasure options;
+ * the child picks one ([chosenOptionId]) and a character ([characterKey]).
+ */
+@Entity(tableName = "adventures")
+data class Adventure(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val lengthStars: Int,
+    val startEarned: Int,
+    val characterKey: String = "bear",
+    val chosenOptionId: Long? = null,
+    val status: AdventureStatus = AdventureStatus.ACTIVE,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "treasure_options")
+data class TreasureOption(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val adventureId: Long,
+    val titleEn: String,
+    val titleAr: String,
+    val iconKey: String
+)
+
+/** [kindKey] is unique, so a milestone sticker can only be earned once. */
+@Entity(tableName = "stickers", indices = [Index(value = ["kindKey"], unique = true)])
+data class Sticker(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kindKey: String,
+    val titleEn: String,
+    val titleAr: String,
+    val iconKey: String,
+    val earnedAt: Long = System.currentTimeMillis(),
+    val seen: Boolean = false,
+    val gift: Boolean = false
 )

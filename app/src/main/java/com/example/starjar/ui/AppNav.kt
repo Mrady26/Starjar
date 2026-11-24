@@ -22,9 +22,15 @@ object Routes {
     const val DAY = "day"
     const val ACTIONS = "actions"
     const val GOALS = "goals"
+    const val ADVENTURE = "adventure"
+    const val STICKERS = "stickers"
+    const val PARENT_ADVENTURE = "parent_adventure"
+    const val PARENT_STICKERS = "parent_stickers"
 }
 
-private val parentRoutes = setOf(Routes.PARENT, Routes.ORDERS, Routes.ITEMS, Routes.HISTORY, Routes.SETTINGS, Routes.ACTIONS, Routes.GOALS)
+private val parentRoutes = setOf(Routes.PARENT, Routes.ORDERS, Routes.ITEMS, Routes.HISTORY, Routes.SETTINGS, Routes.ACTIONS, Routes.GOALS,
+    Routes.PARENT_ADVENTURE, Routes.PARENT_STICKERS
+)
 
 @Composable
 fun AppNav(vm: AppViewModel) {
@@ -47,6 +53,8 @@ fun AppNav(vm: AppViewModel) {
                 onShop = { nav.navigate(Routes.SHOP) },
                 onWishes = { nav.navigate(Routes.WISHES) },
                 onDay = { nav.navigate(Routes.DAY) },
+                onAdventure = { nav.navigate(Routes.ADVENTURE) },
+                onStickers = { nav.navigate(Routes.STICKERS) },
                 onParent = {
                     if (vm.unlocked.value) nav.navigate(Routes.PARENT) else nav.navigate(Routes.PIN)
                 }
@@ -77,12 +85,18 @@ fun AppNav(vm: AppViewModel) {
                 onOrders = { nav.navigate(Routes.ORDERS) },
                 onActions = { nav.navigate(Routes.ACTIONS) },
                 onGoals = { nav.navigate(Routes.GOALS) },
+                onAdventure = { nav.navigate(Routes.PARENT_ADVENTURE) },
+                onStickers = { nav.navigate(Routes.PARENT_STICKERS) },
                 onItems = { nav.navigate(Routes.ITEMS) },
                 onHistory = { nav.navigate(Routes.HISTORY) },
                 onSettings = { nav.navigate(Routes.SETTINGS) }
             )
         }
         composable(Routes.DAY) { ChildDayScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.ADVENTURE) { AdventureScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.STICKERS) { StickerBookScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.PARENT_ADVENTURE) { ParentAdventureScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.PARENT_STICKERS) { ParentStickersScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.GOALS) { ParentGoalsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.ACTIONS) { ParentActionsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.ORDERS) { OrdersScreen(vm, onBack = { nav.popBackStack() }) }

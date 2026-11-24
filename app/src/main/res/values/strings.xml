@@ -105,4 +105,27 @@
     <string name="child_photo">Child\'s photo</string>
     <string name="change_photo">Choose photo</string>
     <string name="remove_photo">Remove photo</string>
+
+    <string name="adventure">Adventure</string>
+    <string name="adventure_none">No adventure yet. Ask Mum or Dad to start one!</string>
+    <string name="pick_treasure">Pick your treasure</string>
+    <string name="pick_friend">Pick your friend</string>
+    <string name="lets_go">Let\'s go!</string>
+    <string name="treasure_found_msg">You found the treasure! Tell Mum or Dad!</string>
+    <string name="your_treasure">Your treasure</string>
+    <string name="stickers">Stickers</string>
+    <string name="new_sticker">New sticker!</string>
+    <string name="no_stickers">No stickers yet</string>
+    <string name="give_sticker">Give a sticker</string>
+    <string name="sticker_note">What was it for?</string>
+    <string name="special_sticker">Special sticker</string>
+    <string name="start_adventure">Start adventure</string>
+    <string name="adventure_length">Path length (stars)</string>
+    <string name="treasure_options">Treasure options (2 or 3)</string>
+    <string name="add_treasure">Add option</string>
+    <string name="waiting_child_choose">Waiting for your child to choose the treasure</string>
+    <string name="choose_for_child">Choose for your child</string>
+    <string name="treasure_given">Treasure given</string>
+    <string name="adventure_progress">%1$d / %2$d stars</string>
+    <string name="adventure_done_parent">Your child found the treasure! Give the real reward, then tap below.</string>
 </resources>

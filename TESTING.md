@@ -1,11 +1,12 @@
 # Testing Star Jar from a phone
 
 ## 1. Automatic checks (every push, no computer needed)
-GitHub builds the app and runs 31 unit tests in the cloud (`.github/workflows/build.yml`):
+GitHub builds the app and runs 44 unit tests in the cloud (`.github/workflows/build.yml`):
 - Repository rules: balance, wish vs saved wish, duplicates, deduct only when bought, decline costs nothing, not enough stars, ask-now, first-run seed
 - PIN: set, verify, change, lock after 3 wrong tries
 - Daily actions: child tap waits for parent, one tap per day, approve gives stars once, parent tick, "Not yet", day changes at midnight, and a check that the database upgrade matches what the app expects
 - Goals: bonus paid once, counts only approved days from the start date, waiting taps don't count, lowering the target, child photo set/remove, and the second database upgrade check
+- Adventure path and stickers: counts only stars earned after it starts, one adventure at a time, treasure found with a sticker, a milestone sticker every 5 stones, spending never moves the character back, child's choices, star-count and perfect-day stickers, goal stickers, parent gift stickers, and the third database upgrade check
 Green tick = it builds and these rules hold. Red cross = open the run, copy the red error text, send it to Claude.
 
 ## 2. On your phone (about 10 minutes, after installing the APK)
@@ -46,3 +47,17 @@ Install the new APK over the old one (do NOT uninstall). Your stars, items and a
 - [ ] Approve/tick Brush teeth on different days (or edit the goal to 1 time to test fast): progress moves, then "Goal reached!" and the bonus stars arrive once
 - [ ] Add a goal with "Parent counts" and press the gold + button until it completes
 - [ ] Edit a goal, then delete one; switch to Arabic and check right-to-left
+
+## Adventure path and stickers (added in update 3)
+Install the new APK over the old one (do NOT uninstall). All earlier data should still be there.
+Parent side
+- [ ] Parent area > Adventure > set path length 5, add 2 treasure options (try Arabic names and different pictures) > Start adventure
+- [ ] Parent area > Stickers > Give a sticker: pick a picture, type a short note
+Child side
+- [ ] Home now shows a slim adventure bar under the star count, and three buttons: Shop, My Wishes, Stickers
+- [ ] A confetti celebration appears for new stickers (first star, the one you gave); tap OK to close it
+- [ ] Tap the adventure bar: pick a treasure and a friend (bear, rabbit or cat), then "Let's go!"
+- [ ] Give a star in parent mode, return to child mode: the character hops one stone forward
+- [ ] Spend stars in the shop: the character stays where it is
+- [ ] Reach the end: treasure message, a "Treasure found!" sticker, and the parent Adventure row shows a badge. Tap "Treasure given", then start a new adventure
+- [ ] Sticker book shows every sticker; switch to Arabic and check right-to-left

@@ -10,9 +10,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Child::class, StarTransaction::class, ShopItem::class, Order::class,
-        DailyAction::class, ActionCompletion::class, Goal::class
+        DailyAction::class, ActionCompletion::class, Goal::class,
+        Adventure::class, TreasureOption::class, Sticker::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class StarJarDatabase : RoomDatabase() {
@@ -22,11 +23,13 @@ abstract class StarJarDatabase : RoomDatabase() {
     abstract fun orderDao(): OrderDao
     abstract fun actionDao(): ActionDao
     abstract fun goalDao(): GoalDao
+    abstract fun adventureDao(): AdventureDao
+    abstract fun stickerDao(): StickerDao
 
     companion object {
         fun build(context: Context): StarJarDatabase =
             Room.databaseBuilder(context, StarJarDatabase::class.java, "starjar.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(object : RoomDatabase.Callback() {
                     // Brand-new installs start with a few sample daily actions.
                     override fun onCreate(db: SupportSQLiteDatabase) = insertDefaultActions(db)
@@ -60,6 +63,21 @@ val MIGRATION_2_3_SQL = listOf(
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         MIGRATION_2_3_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** Must stay identical to what Room generates (a unit test checks this). */
+val MIGRATION_3_4_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `adventures` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `lengthStars` INTEGER NOT NULL, `startEarned` INTEGER NOT NULL, `characterKey` TEXT NOT NULL, `chosenOptionId` INTEGER, `status` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS `treasure_options` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `adventureId` INTEGER NOT NULL, `titleEn` TEXT NOT NULL, `titleAr` TEXT NOT NULL, `iconKey` TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS `stickers` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kindKey` TEXT NOT NULL, `titleEn` TEXT NOT NULL, `titleAr` TEXT NOT NULL, `iconKey` TEXT NOT NULL, `earnedAt` INTEGER NOT NULL, `seen` INTEGER NOT NULL, `gift` INTEGER NOT NULL)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS `index_stickers_kindKey` ON `stickers` (`kindKey`)"
+)
+
+/** Adds adventures and stickers; all existing data is kept. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_3_4_SQL.forEach { db.execSQL(it) }
     }
 }
 

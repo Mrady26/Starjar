@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.starjar.data.Child
 import com.example.starjar.data.CompletionWithAction
+import com.example.starjar.data.AdventureWithOptions
 import com.example.starjar.data.DailyAction
+import com.example.starjar.data.TreasureOption
 import com.example.starjar.data.Goal
 import com.example.starjar.data.PhotoStore
 import com.example.starjar.data.goalProgress
@@ -47,6 +49,15 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
     val pendingActionCount = repo.pendingActionCount.hot(0)
 
     val goals = combine(repo.goals, repo.approvedCompletions) { g, a -> goalProgress(g, a) }.hot(emptyList())
+
+    val adventure = combine(repo.adventure, repo.earnedTotal) { a, earned ->
+        a?.let { AdventureView(it, (earned - it.adventure.startEarned).coerceAtLeast(0)) }
+    }.hot<AdventureView?>(null)
+    val stickers = repo.stickers.hot(emptyList())
+    val unseenStickers = repo.unseenStickers.hot(emptyList())
+
+    /** Last adventure step the child saw, so returning to the screen plays the hop. */
+    var lastSeenProgress: Int? = null
 
     /** Today's day number; re-checked every minute so the checklist resets at midnight. */
     private val today: StateFlow<Long> = flow {
@@ -111,4 +122,17 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
             if (old != null && old != path) PhotoStore.delete(old)
         }
     }
+
+    fun startAdventure(length: Int, options: List<TreasureOption>) { viewModelScope.launch { repo.startAdventure(length, options) } }
+    fun chooseTreasure(adventureId: Long, optionId: Long, characterKey: String) { viewModelScope.launch { repo.chooseTreasure(adventureId, optionId, characterKey) } }
+    fun deliverTreasure(adventureId: Long) { viewModelScope.launch { repo.deliverTreasure(adventureId) } }
+    fun giveSticker(note: String, iconKey: String) { viewModelScope.launch { repo.giveCustomSticker(note, iconKey) } }
+    fun markStickerSeen(id: Long) { viewModelScope.launch { repo.markStickerSeen(id) } }
+}
+
+/** The running adventure plus how many stones the child has earned so far. */
+data class AdventureView(val data: AdventureWithOptions, val progress: Int) {
+    val adventure get() = data.adventure
+    val options get() = data.options
+    val shown: Int get() = progress.coerceAtMost(adventure.lengthStars)
 }
