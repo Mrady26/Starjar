@@ -3,6 +3,7 @@ package com.example.starjar.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -26,10 +27,12 @@ object Routes {
     const val STICKERS = "stickers"
     const val PARENT_ADVENTURE = "parent_adventure"
     const val PARENT_STICKERS = "parent_stickers"
+    const val GUIDE = "guide"
+    const val SETUP = "setup"
 }
 
 private val parentRoutes = setOf(Routes.PARENT, Routes.ORDERS, Routes.ITEMS, Routes.HISTORY, Routes.SETTINGS, Routes.ACTIONS, Routes.GOALS,
-    Routes.PARENT_ADVENTURE, Routes.PARENT_STICKERS
+    Routes.PARENT_ADVENTURE, Routes.PARENT_STICKERS, Routes.SETUP
 )
 
 @Composable
@@ -46,7 +49,9 @@ fun AppNav(vm: AppViewModel) {
         }
     }
 
-    NavHost(navController = nav, startDestination = Routes.HOME) {
+    val start = remember { if (vm.showGuideOnStart) Routes.GUIDE else Routes.HOME }
+
+    NavHost(navController = nav, startDestination = start) {
         composable(Routes.HOME) {
             ChildHomeScreen(
                 vm,
@@ -71,7 +76,8 @@ fun AppNav(vm: AppViewModel) {
                 vm,
                 onBack = { nav.popBackStack() },
                 onSuccess = {
-                    nav.navigate(Routes.PARENT) { popUpTo(Routes.HOME) { inclusive = false } }
+                    val target = if (vm.inSetupFlow) Routes.SETUP else Routes.PARENT
+                    nav.navigate(target) { popUpTo(Routes.HOME) { inclusive = false } }
                 }
             )
         }
@@ -102,6 +108,46 @@ fun AppNav(vm: AppViewModel) {
         composable(Routes.ORDERS) { OrdersScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.ITEMS) { ItemsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.HISTORY) { HistoryScreen(vm, onBack = { nav.popBackStack() }) }
-        composable(Routes.SETTINGS) { SettingsScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(vm, onBack = { nav.popBackStack() }, onShowGuide = { nav.navigate(Routes.GUIDE) })
+        }
+        composable(Routes.GUIDE) {
+            fun leaveGuide() {
+                if (nav.previousBackStackEntry != null) {
+                    nav.popBackStack()
+                } else {
+                    nav.navigate(Routes.HOME) { popUpTo(Routes.GUIDE) { inclusive = true } }
+                }
+            }
+            GuideScreen(
+                onSetup = {
+                    vm.inSetupFlow = true
+                    if (vm.unlocked.value) {
+                        nav.navigate(Routes.SETUP)
+                    } else {
+                        nav.navigate(Routes.HOME) { popUpTo(Routes.GUIDE) { inclusive = true } }
+                        nav.navigate(Routes.PIN)
+                    }
+                },
+                onSkip = {
+                    vm.markGuideSeen()
+                    leaveGuide()
+                }
+            )
+        }
+        composable(Routes.SETUP) {
+            SetupChecklistScreen(
+                vm,
+                onChild = { nav.navigate(Routes.SETTINGS) },
+                onActions = { nav.navigate(Routes.ACTIONS) },
+                onAdventure = { nav.navigate(Routes.PARENT_ADVENTURE) },
+                onFinish = {
+                    vm.inSetupFlow = false
+                    vm.markGuideSeen()
+                    vm.lock()
+                    nav.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = false } }
+                }
+            )
+        }
     }
 }

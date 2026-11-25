@@ -1,12 +1,14 @@
 # Testing Star Jar from a phone
 
 ## 1. Automatic checks (every push, no computer needed)
-GitHub builds the app and runs 44 unit tests in the cloud (`.github/workflows/build.yml`):
+GitHub builds the app and runs 57 unit tests in the cloud (`.github/workflows/build.yml`):
 - Repository rules: balance, wish vs saved wish, duplicates, deduct only when bought, decline costs nothing, not enough stars, ask-now, first-run seed
 - PIN: set, verify, change, lock after 3 wrong tries
 - Daily actions: child tap waits for parent, one tap per day, approve gives stars once, parent tick, "Not yet", day changes at midnight, and a check that the database upgrade matches what the app expects
 - Goals: bonus paid once, counts only approved days from the start date, waiting taps don't count, lowering the target, child photo set/remove, and the second database upgrade check
 - Adventure path and stickers: counts only stars earned after it starts, one adventure at a time, treasure found with a sticker, a milestone sticker every 5 stones, spending never moves the character back, child's choices, star-count and perfect-day stickers, goal stickers, parent gift stickers, and the third database upgrade check
+- Backup and restore: a full round trip (every table plus photos), restore replaces instead of merging, garbage / damaged / newer files are refused without changing anything, unused photos cleaned up, no path tricks
+- PIN recovery: 8-digit code, resets the PIN, lock after wrong tries, survives a PIN change, a new code replaces the old one
 Green tick = it builds and these rules hold. Red cross = open the run, copy the red error text, send it to Claude.
 
 ## 2. On your phone (about 10 minutes, after installing the APK)
@@ -61,3 +63,15 @@ Child side
 - [ ] Spend stars in the shop: the character stays where it is
 - [ ] Reach the end: treasure message, a "Treasure found!" sticker, and the parent Adventure row shows a badge. Tap "Treasure given", then start a new adventure
 - [ ] Sticker book shows every sticker; switch to Arabic and check right-to-left
+
+## Backup, PIN recovery, icon and guide (added in update 4)
+Install the new APK over the old one (do NOT uninstall). All earlier data should still be there.
+- [ ] The app icon on your home screen is now a bear holding a star
+- [ ] Open the parent area: you are offered a **recovery code**. Create it and write the 8 digits down
+- [ ] On the PIN screen tap **Forgot PIN?**, enter the code and set a new PIN (then change it back in Settings if you like)
+- [ ] Settings > **Back up now**: the share sheet opens. Send the file to yourself (Drive, WhatsApp or email)
+- [ ] Give one star, then Settings > **Restore from file** and pick the backup: confirm, and the star count goes back to what it was
+- [ ] A random non-backup file (for example a photo) is refused with a friendly message
+- [ ] The parent screen shows the backup reminder card when there is no recent backup
+- [ ] Settings > **Show the guide again**: swipe the 5 cards, tap Set up now, check the 4-step list, Finish
+- [ ] (Optional, fresh install only) the guide appears first, then the PIN, the recovery code, and the setup list

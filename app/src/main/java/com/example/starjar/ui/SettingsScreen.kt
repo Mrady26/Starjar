@@ -3,7 +3,9 @@ package com.example.starjar.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
+import com.example.starjar.data.RestoreResult
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.example.starjar.data.PhotoStore
@@ -48,7 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.starjar.R
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onShowGuide: () -> Unit) {
     val child by vm.child.collectAsStateWithLifecycle()
     var name by remember { mutableStateOf("") }
     var showPinDialog by remember { mutableStateOf(false) }
@@ -62,6 +64,13 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
 
     LaunchedEffect(child?.id) { name = child?.name.orEmpty() }
+
+    var message by remember { mutableStateOf<Int?>(null) }
+    var pendingRestore by remember { mutableStateOf<Uri?>(null) }
+    var newCode by remember { mutableStateOf<String?>(null) }
+    val restorePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) pendingRestore = uri
+    }
 
     Column(
         Modifier
@@ -119,12 +128,66 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
         }
 
+        Text(stringResource(R.string.backup_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.InkSoft)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = { scope.launch { message = shareBackup(context, vm) } },
+                modifier = Modifier.weight(1f).height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Palette.Purple, contentColor = Color.White)
+            ) { Text(stringResource(R.string.backup_now), fontWeight = FontWeight.ExtraBold) }
+            OutlinedButton(
+                onClick = { restorePicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                modifier = Modifier.weight(1f).height(56.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) { Text(stringResource(R.string.restore_from_file), fontWeight = FontWeight.Bold, color = Palette.Ink) }
+        }
+        message?.let {
+            Text(stringResource(it), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
+        }
+
         OutlinedButton(
             onClick = { showPinDialog = true },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(16.dp)
         ) { Text(stringResource(R.string.change_pin), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Palette.Ink) }
+        OutlinedButton(
+            onClick = { newCode = vm.pin.createRecoveryCode() },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) { Text(stringResource(R.string.new_recovery_code), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Palette.Ink) }
+        OutlinedButton(
+            onClick = onShowGuide,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) { Text(stringResource(R.string.show_guide), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Palette.Ink) }
     }
+
+    pendingRestore?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = { Text(stringResource(R.string.restore_confirm_title)) },
+            text = { Text(stringResource(R.string.restore_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingRestore = null
+                    scope.launch {
+                        val result = context.contentResolver.openInputStream(uri)?.use { vm.backup.restore(it) }
+                            ?: RestoreResult.INVALID
+                        message = when (result) {
+                            RestoreResult.OK -> R.string.restore_ok
+                            RestoreResult.TOO_NEW -> R.string.restore_too_new
+                            RestoreResult.INVALID -> R.string.restore_fail
+                        }
+                    }
+                }) { Text(stringResource(R.string.restore_from_file)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+    newCode?.let { code -> RecoveryCodeDialog(code) { newCode = null } }
 
     if (showPinDialog) {
         var newPin by remember { mutableStateOf("") }

@@ -28,7 +28,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +74,9 @@ fun ParentDashboardScreen(
     val requested by vm.requestedCount.collectAsStateWithLifecycle()
     val pendingActions by vm.pendingActionCount.collectAsStateWithLifecycle()
     val adventure by vm.adventure.collectAsStateWithLifecycle()
+    val stickers by vm.stickers.collectAsStateWithLifecycle()
+    var showCodeOffer by remember { mutableStateOf(!vm.pin.hasRecoveryCode()) }
+    var newCode by remember { mutableStateOf<String?>(null) }
     var reason by remember { mutableStateOf<Int?>(null) }
     var given by remember { mutableStateOf(false) }
 
@@ -128,6 +133,21 @@ fun ParentDashboardScreen(
             StarIcon(64.dp)
         }
 
+        val backupDays = vm.daysSinceBackup()
+        if (stickers.isNotEmpty() && (backupDays == null || backupDays >= 7)) {
+            Text(
+                if (backupDays == null) stringResource(R.string.backup_reminder_never)
+                else stringResource(R.string.backup_reminder_days, backupDays),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFFFFE9C7))
+                    .clickable(role = Role.Button, onClick = onSettings)
+                    .padding(14.dp),
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF3A2A00)
+            )
+        }
+
         BigWideButton(
             if (given) stringResource(R.string.star_given) else stringResource(R.string.give_a_star),
             Palette.Gold, Palette.Ink,
@@ -169,6 +189,28 @@ fun ParentDashboardScreen(
         NavRow(Icons.Filled.ShoppingBag, stringResource(R.string.shop_items), 0, onItems)
         NavRow(Icons.Filled.History, stringResource(R.string.history), 0, onHistory)
         NavRow(Icons.Filled.Settings, stringResource(R.string.settings), 0, onSettings)
+    }
+
+    if (showCodeOffer && newCode == null) {
+        AlertDialog(
+            onDismissRequest = { showCodeOffer = false },
+            title = { Text(stringResource(R.string.recovery_create)) },
+            text = { Text(stringResource(R.string.recovery_offer)) },
+            confirmButton = {
+                TextButton(onClick = { newCode = vm.pin.createRecoveryCode() }) {
+                    Text(stringResource(R.string.recovery_create))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCodeOffer = false }) { Text(stringResource(R.string.later)) }
+            }
+        )
+    }
+    newCode?.let { code ->
+        RecoveryCodeDialog(code) {
+            newCode = null
+            showCodeOffer = false
+        }
     }
 }
 

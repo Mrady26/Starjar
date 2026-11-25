@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.starjar.data.Child
 import com.example.starjar.data.CompletionWithAction
 import com.example.starjar.data.AdventureWithOptions
+import com.example.starjar.data.AppPrefs
+import com.example.starjar.data.BackupManager
 import com.example.starjar.data.DailyAction
 import com.example.starjar.data.TreasureOption
 import com.example.starjar.data.Goal
@@ -29,7 +31,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewModel() {
+class AppViewModel(
+    private val repo: StarRepository,
+    val pin: PinStore,
+    val backup: BackupManager,
+    val prefs: AppPrefs
+) : ViewModel() {
 
     private fun <T> Flow<T>.hot(initial: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
@@ -55,6 +62,20 @@ class AppViewModel(private val repo: StarRepository, val pin: PinStore) : ViewMo
     }.hot<AdventureView?>(null)
     val stickers = repo.stickers.hot(emptyList())
     val unseenStickers = repo.unseenStickers.hot(emptyList())
+
+    /** First run on a fresh install: show the guide before anything else. */
+    val showGuideOnStart: Boolean = !prefs.guideSeen && !pin.hasPin()
+
+    /** True while the parent is going through the first-run setup after the guide. */
+    var inSetupFlow: Boolean = false
+
+    fun markGuideSeen() { prefs.guideSeen = true }
+
+    /** Whole days since the last backup, or null if there has never been one. */
+    fun daysSinceBackup(): Int? {
+        val last = prefs.lastBackupAt
+        return if (last == 0L) null else ((System.currentTimeMillis() - last) / 86_400_000L).toInt()
+    }
 
     /** Last adventure step the child saw, so returning to the screen plays the hop. */
     var lastSeenProgress: Int? = null

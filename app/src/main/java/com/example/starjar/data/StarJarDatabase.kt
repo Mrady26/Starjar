@@ -25,6 +25,7 @@ abstract class StarJarDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun adventureDao(): AdventureDao
     abstract fun stickerDao(): StickerDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         fun build(context: Context): StarJarDatabase =

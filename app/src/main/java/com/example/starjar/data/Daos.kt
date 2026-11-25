@@ -222,3 +222,40 @@ interface StickerDao {
     @Query("UPDATE stickers SET seen = 1 WHERE id = :id")
     suspend fun markSeen(id: Long)
 }
+
+/** Whole-table reads, wipes and bulk inserts used only by backup and restore. */
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM children") suspend fun children(): List<Child>
+    @Query("SELECT * FROM star_transactions") suspend fun transactions(): List<StarTransaction>
+    @Query("SELECT * FROM shop_items") suspend fun items(): List<ShopItem>
+    @Query("SELECT * FROM orders") suspend fun orders(): List<Order>
+    @Query("SELECT * FROM daily_actions") suspend fun actions(): List<DailyAction>
+    @Query("SELECT * FROM action_completions") suspend fun completions(): List<ActionCompletion>
+    @Query("SELECT * FROM goals") suspend fun goals(): List<Goal>
+    @Query("SELECT * FROM adventures") suspend fun adventures(): List<Adventure>
+    @Query("SELECT * FROM treasure_options") suspend fun treasureOptions(): List<TreasureOption>
+    @Query("SELECT * FROM stickers") suspend fun stickers(): List<Sticker>
+
+    @Query("DELETE FROM children") suspend fun clearChildren()
+    @Query("DELETE FROM star_transactions") suspend fun clearTransactions()
+    @Query("DELETE FROM shop_items") suspend fun clearItems()
+    @Query("DELETE FROM orders") suspend fun clearOrders()
+    @Query("DELETE FROM daily_actions") suspend fun clearActions()
+    @Query("DELETE FROM action_completions") suspend fun clearCompletions()
+    @Query("DELETE FROM goals") suspend fun clearGoals()
+    @Query("DELETE FROM adventures") suspend fun clearAdventures()
+    @Query("DELETE FROM treasure_options") suspend fun clearTreasureOptions()
+    @Query("DELETE FROM stickers") suspend fun clearStickers()
+
+    @Insert suspend fun insertChildren(list: List<Child>)
+    @Insert suspend fun insertTransactions(list: List<StarTransaction>)
+    @Insert suspend fun insertItems(list: List<ShopItem>)
+    @Insert suspend fun insertOrders(list: List<Order>)
+    @Insert suspend fun insertActions(list: List<DailyAction>)
+    @Insert suspend fun insertCompletions(list: List<ActionCompletion>)
+    @Insert suspend fun insertGoals(list: List<Goal>)
+    @Insert suspend fun insertAdventures(list: List<Adventure>)
+    @Insert suspend fun insertTreasureOptions(list: List<TreasureOption>)
+    @Insert suspend fun insertStickers(list: List<Sticker>)
+}

@@ -49,6 +49,8 @@ fun PinScreen(vm: AppViewModel, onBack: () -> Unit, onSuccess: () -> Unit) {
     var first by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
     var locked by remember { mutableIntStateOf(store.lockRemainingSeconds()) }
+    var recoveryCode by remember { mutableStateOf<String?>(null) }
+    var forgot by remember { mutableStateOf(false) }
 
     LaunchedEffect(locked > 0) {
         while (locked > 0) {
@@ -62,7 +64,7 @@ fun PinScreen(vm: AppViewModel, onBack: () -> Unit, onSuccess: () -> Unit) {
             val firstPin = first
             when {
                 firstPin == null -> { first = pin; entry = ""; error = null }
-                firstPin == pin -> { store.setPin(pin); vm.unlock(); onSuccess() }
+                firstPin == pin -> { store.setPin(pin); recoveryCode = store.createRecoveryCode() }
                 else -> { first = null; entry = ""; error = R.string.pin_mismatch }
             }
         } else if (store.verify(pin)) {
@@ -82,6 +84,18 @@ fun PinScreen(vm: AppViewModel, onBack: () -> Unit, onSuccess: () -> Unit) {
         if (next.length == 4) submit(next)
     }
 
+    recoveryCode?.let { code ->
+        RecoveryCodeDialog(code) {
+            recoveryCode = null
+            vm.unlock()
+            onSuccess()
+        }
+    }
+    if (forgot) {
+        ForgotPin(vm, onCancel = { forgot = false }, onDone = { vm.unlock(); onSuccess() })
+        return
+    }
+
     val prompt = when {
         !setupMode -> R.string.enter_pin
         first == null -> R.string.set_pin
@@ -92,7 +106,18 @@ fun PinScreen(vm: AppViewModel, onBack: () -> Unit, onSuccess: () -> Unit) {
         Modifier.fillMaxSize().background(Palette.Lavender).padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(Modifier.fillMaxWidth()) { BackButton(onBack, background = Palette.LavenderDark) }
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            BackButton(onBack, background = Palette.LavenderDark)
+            if (!setupMode) {
+                androidx.compose.material3.TextButton(onClick = { forgot = true }) {
+                    Text(stringResource(R.string.forgot_pin), fontSize = 17.sp, color = Palette.Purple)
+                }
+            }
+        }
         Spacer(Modifier.height(16.dp))
         Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.Purple, modifier = Modifier.size(56.dp))
         Text(

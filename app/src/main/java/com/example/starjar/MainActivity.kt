@@ -14,7 +14,7 @@ class MainActivity : AppCompatActivity() {
 
     private val vm: AppViewModel by viewModels {
         val app = application as StarJarApp
-        viewModelFactory { initializer { AppViewModel(app.repository, app.pinStore) } }
+        viewModelFactory { initializer { AppViewModel(app.repository, app.pinStore, app.backupManager, app.appPrefs) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
