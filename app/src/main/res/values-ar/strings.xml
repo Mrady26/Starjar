@@ -44,7 +44,7 @@
     <string name="decline">رفض</string>
     <string name="mark_bought">تم الشراء</string>
     <string name="buy_offline">اشترِه من المتجر ثم اضغط بالأسفل.</string>
-    <string name="deduct_note">تُخصم النجوم من الجرة فقط عند الضغط على «تم الشراء».</string>
+    <string name="deduct_note">تغادر النجوم الجرة عند الموافقة على الطلب. يمكنك الإلغاء لإعادتها.</string>
     <string name="not_enough">لا توجد نجوم كافية في الجرة بعد.</string>
     <string name="no_orders">لا توجد طلبات الآن</string>
     <string name="saved_wishes">أمنيات محفوظة</string>

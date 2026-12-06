@@ -44,7 +44,7 @@
     <string name="decline">Decline</string>
     <string name="mark_bought">Mark as bought</string>
     <string name="buy_offline">Buy it offline, then tap below.</string>
-    <string name="deduct_note">Stars are taken from the jar only when you mark an order as bought.</string>
+    <string name="deduct_note">Stars leave the jar when you approve an order. You can cancel to return them.</string>
     <string name="not_enough">Not enough stars in the jar yet.</string>
     <string name="no_orders">No orders right now</string>
     <string name="saved_wishes">Saved wishes</string>

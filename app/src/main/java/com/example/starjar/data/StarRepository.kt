@@ -59,25 +59,51 @@ class StarRepository(private val db: StarJarDatabase) {
         true
     }
 
-    suspend fun approve(orderId: Long) = setStatus(orderId, OrderStatus.APPROVED)
+    /** Approve: deduct stars immediately so the child sees the reduced balance. */
+    suspend fun approve(orderId: Long) = db.withTransaction {
+        val order = orders.getOrderById(orderId) ?: return@withTransaction
+        val item = shop.getItemById(order.itemId) ?: return@withTransaction
+        val price = item.starPrice
+        if (stars.balanceNow() < price) return@withTransaction
+        setStatus(orderId, OrderStatus.APPROVED)
+        stars.insert(
+            StarTransaction(
+                amount = -price,
+                reason = item.nameEn.ifBlank { item.nameAr },
+                type = TransactionType.PURCHASE
+            )
+        )
+        afterEarning()
+    }
+
+    /** Cancel an approved order: return stars to the child's balance. */
+    suspend fun cancelApproved(orderId: Long) = db.withTransaction {
+        val order = orders.getOrderById(orderId) ?: return@withTransaction
+        if (order.status != OrderStatus.APPROVED) return@withTransaction
+        val item = shop.getItemById(order.itemId) ?: return@withTransaction
+        val price = item.starPrice
+        setStatus(orderId, OrderStatus.DECLINED)
+        stars.insert(
+            StarTransaction(
+                amount = price,
+                reason = item.nameEn.ifBlank { item.nameAr },
+                type = TransactionType.AWARD
+            )
+        )
+        afterEarning()
+    }
+
     suspend fun decline(orderId: Long) = setStatus(orderId, OrderStatus.DECLINED)
     suspend fun removeWish(orderId: Long) = setStatus(orderId, OrderStatus.DECLINED)
 
     private suspend fun setStatus(id: Long, status: OrderStatus) =
         orders.setStatus(id, status, System.currentTimeMillis())
 
-    /** Stars leave the jar only here, when the parent confirms the offline purchase. */
-    suspend fun markBought(o: OrderWithItem): Boolean = db.withTransaction {
-        val price = o.item.starPrice
-        if (stars.balanceNow() < price) return@withTransaction false
-        setStatus(o.order.id, OrderStatus.DELIVERED)
-        stars.insert(
-            StarTransaction(
-                amount = -price,
-                reason = o.item.nameEn.ifBlank { o.item.nameAr },
-                type = TransactionType.PURCHASE
-            )
-        )
+    /** Mark as bought: just change status to DELIVERED (stars already deducted at approve). */
+    suspend fun markBought(orderId: Long): Boolean = db.withTransaction {
+        val order = orders.getOrderById(orderId) ?: return@withTransaction false
+        if (order.status != OrderStatus.APPROVED) return@withTransaction false
+        setStatus(orderId, OrderStatus.DELIVERED)
         true
     }
 

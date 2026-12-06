@@ -57,8 +57,9 @@ class AppViewModel(
 
     val goals = combine(repo.goals, repo.approvedCompletions) { g, a -> goalProgress(g, a) }.hot(emptyList())
 
-    val adventure = combine(repo.adventure, repo.earnedTotal) { a, earned ->
-        a?.let { AdventureView(it, (earned - it.adventure.startEarned).coerceAtLeast(0)) }
+    /** Adventure progress = current balance (available stars), clamped to adventure length. */
+    val adventure = combine(repo.adventure, repo.balance) { a, bal ->
+        a?.let { AdventureView(it, (bal ?: 0).coerceAtLeast(0)) }
     }.hot<AdventureView?>(null)
     val stickers = repo.stickers.hot(emptyList())
     val unseenStickers = repo.unseenStickers.hot(emptyList())
@@ -117,9 +118,11 @@ class AppViewModel(
     fun decline(orderId: Long) { viewModelScope.launch { repo.decline(orderId) } }
     fun removeWish(orderId: Long) { viewModelScope.launch { repo.removeWish(orderId) } }
 
-    fun markBought(o: OrderWithItem, onResult: (Boolean) -> Unit) {
-        viewModelScope.launch { onResult(repo.markBought(o)) }
+    fun markBought(orderId: Long, onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch { onResult(repo.markBought(orderId)) }
     }
+
+    fun cancelApproved(orderId: Long) { viewModelScope.launch { repo.cancelApproved(orderId) } }
 
     fun saveItem(item: ShopItem) { viewModelScope.launch { repo.saveItem(item) } }
     fun archiveItem(id: Long) { viewModelScope.launch { repo.archiveItem(id) } }

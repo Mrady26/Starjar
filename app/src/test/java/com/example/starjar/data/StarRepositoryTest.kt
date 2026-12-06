@@ -73,16 +73,18 @@ class StarRepositoryTest {
     }
 
     @Test
-    fun starsAreDeductedOnlyWhenMarkedBought() = runBlocking {
+    fun starsAreDeductedAtApprove() = runBlocking {
         give(5)
         val item = newItem(3)
         repo.wish(item)
         val order = repo.openOrders.first().single()
         repo.approve(order.order.id)
-        assertEquals(5, repo.balance.first())
+        // Stars deducted at approve
+        assertEquals(2, repo.balance.first())
 
         val approved = repo.openOrders.first().single()
-        assertTrue(repo.markBought(approved))
+        assertTrue(repo.markBought(approved.order.id))
+        // Balance unchanged at markBought
         assertEquals(2, repo.balance.first())
         assertTrue(repo.openOrders.first().isEmpty())
     }
@@ -98,16 +100,26 @@ class StarRepositoryTest {
     }
 
     @Test
-    fun markBoughtFailsWhenStarsAreMissing() = runBlocking {
+    fun cancelApprovedReturnsStars() = runBlocking {
         give(5)
         val item = newItem(3)
         repo.wish(item)
         repo.approve(repo.openOrders.first().single().order.id)
-        db.starDao().insert(StarTransaction(amount = -4, type = TransactionType.PURCHASE))
-        assertEquals(1, repo.balance.first())
+        assertEquals(2, repo.balance.first())
 
-        assertFalse(repo.markBought(repo.openOrders.first().single()))
-        assertEquals(1, repo.balance.first())
+        repo.cancelApproved(repo.openOrders.first().single().order.id)
+        assertEquals(5, repo.balance.first())
+        assertTrue(repo.openOrders.first().isEmpty())
+    }
+
+    @Test
+    fun markBoughtFailsWhenNotApproved() = runBlocking {
+        give(5)
+        val item = newItem(3)
+        repo.wish(item)
+        // Try to mark bought without approving first
+        assertFalse(repo.markBought(repo.openOrders.first().single().order.id))
+        assertEquals(5, repo.balance.first())
         assertEquals(1, repo.openOrders.first().size)
     }
 

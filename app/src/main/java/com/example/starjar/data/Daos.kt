@@ -61,6 +61,9 @@ interface ShopDao {
     @Query("SELECT * FROM shop_items WHERE isActive = 1 ORDER BY starPrice, id")
     fun items(): Flow<List<ShopItem>>
 
+    @Query("SELECT * FROM shop_items WHERE id = :id")
+    suspend fun getItemById(id: Long): ShopItem?
+
     @Query("UPDATE shop_items SET isActive = 0 WHERE id = :id")
     suspend fun archive(id: Long)
 
@@ -80,6 +83,9 @@ interface OrderDao {
 
     @Query("UPDATE orders SET status = :status, updatedAt = :now WHERE id = :id")
     suspend fun setStatus(id: Long, status: OrderStatus, now: Long)
+
+    @Query("SELECT * FROM orders WHERE id = :id")
+    suspend fun getOrderById(id: Long): Order?
 
     @Transaction
     @Query("SELECT * FROM orders WHERE status IN ('REQUESTED','APPROVED') ORDER BY createdAt")

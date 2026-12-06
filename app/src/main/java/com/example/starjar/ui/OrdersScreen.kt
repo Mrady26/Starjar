@@ -87,7 +87,8 @@ fun OrdersScreen(vm: AppViewModel, onBack: () -> Unit) {
                     o,
                     onApprove = { vm.approve(o.order.id) },
                     onDecline = { vm.decline(o.order.id) },
-                    onBought = { vm.markBought(o) { ok -> if (!ok) notEnough = true } }
+                    onCancel = { vm.cancelApproved(o.order.id) },
+                    onBought = { vm.markBought(o.order.id) { ok -> if (!ok) notEnough = true } }
                 )
             }
             if (wishes.isNotEmpty()) {
@@ -145,6 +146,7 @@ private fun OrderCard(
     o: OrderWithItem,
     onApprove: () -> Unit,
     onDecline: () -> Unit,
+    onCancel: () -> Unit,
     onBought: () -> Unit
 ) {
     val approved = o.order.status == OrderStatus.APPROVED
@@ -175,7 +177,16 @@ private fun OrderCard(
         }
         if (approved) {
             Text(stringResource(R.string.buy_offline), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Palette.InkSoft)
-            BigWideButton(stringResource(R.string.mark_bought), Palette.Gold, Palette.Ink, height = 60.dp, onClick = onBought)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Text(stringResource(R.string.cancel), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Coral)
+                }
+                BigWideButton(stringResource(R.string.mark_bought), Palette.Gold, Palette.Ink, Modifier.weight(1f).height(60.dp), onClick = onBought)
+            }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
