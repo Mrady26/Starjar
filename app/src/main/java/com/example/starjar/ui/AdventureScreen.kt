@@ -106,7 +106,8 @@ private fun AdventureProgressView(view: AdventureView, vm: AppViewModel) {
             progress = view.progress,
             characterKey = view.adventure.characterKey,
             initialPrevious = vm.lastSeenProgress ?: view.progress,
-            onSeen = { vm.lastSeenProgress = it }
+            onSeen = { vm.lastSeenProgress = it },
+            canMoveBear = true
         )
     }
 }

@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git config *)"
+      "Bash(git config *)",
+      "artifact",
+      "Bash(cd *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git push *)",
+      "Bash(python3 *)"
     ]
-  }
+  },
+  "$version": 4
 }
